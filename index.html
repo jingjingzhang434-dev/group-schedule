@@ -397,7 +397,7 @@ function gateResults(){return;const q=norm($('g-name').value);const box=$('g-res
 let autoJoined=false,hostFixed=false,pwAsked=false;
 function render(){renderGate();
   {const me=mine(),g=inviteGroup();if(!autoJoined&&S.loaded&&me&&g){autoJoined=true;if(!inGrp(g,me)){const groups=[...new Set(groupsOf(me).concat(g.id))];me.groups=groups;me.grpSet=true;
-    write('plans/'+me.id,r=>r.set(bodyOf(me,{groups})));write('approvals/'+g.id+'~'+me.id,r=>r.set({ok:true,by:'invite',at:Date.now()}));setG(g.id)}}}{const me=mine();$('meav').innerHTML=me&&!S.shareId?`<button class="mebtn" data-a="profile" title="${esc(t('myProfile'))}" aria-label="${esc(t('myProfile'))}">${avHTML(me,'lg')}</button>`:''}{const bt=$('boot');if(bt&&S.loaded&&!bt.dataset.off){bt.dataset.off='1';bt.style.opacity='0';setTimeout(()=>bt.remove(),260)}}if(S.drawShare)S.drawShare();
+    if(S.appr[g.id+'~'+me.id]===false)write('approvals/'+g.id+'~'+me.id,r=>r.delete());write('plans/'+me.id,r=>r.set(bodyOf(me,{groups})));setG(g.id)}}}{const me=mine();$('meav').innerHTML=me&&!S.shareId?`<button class="mebtn" data-a="profile" title="${esc(t('myProfile'))}" aria-label="${esc(t('myProfile'))}">${avHTML(me,'lg')}</button>`:''}{const bt=$('boot');if(bt&&S.loaded&&!bt.dataset.off){bt.dataset.off='1';bt.style.opacity='0';setTimeout(()=>bt.remove(),260)}}if(S.drawShare)S.drawShare();
   {const me=mine();if(me&&!me.lnHash&&S.loaded&&!pwAsked&&!modal){pwAsked=true;setTimeout(()=>{if(!modal)open('me',me.id)},400)}}
   {const me=mine();if(S.owner&&me&&!me.host&&!hostFixed&&S.loaded){hostFixed=true;me.host=true;write('plans/'+me.id,r=>r.set(bodyOf(me,{host:true})))}}
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
@@ -545,7 +545,7 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
      <div class="field"><label for="f-base">${t('baseL')}</label><input id="f-base" maxlength="60" value="${esc(p.base||'')}"></div>
      ${m.kind==='me'&&p.id===S.me&&!p.lnHash?`<div class="banner" style="margin:0 0 12px">Please add your last name. Only your first name is shown to others; you'll use your last name to log in.</div>`:''}
      ${(m.kind==='join'||p.id===S.me)?`<div class="field"><label for="f-last">Last name (only used to log in, never shown)</label><input id="f-last" maxlength="40" autocomplete="family-name" placeholder="${p.lnHash?'Leave empty to keep it':''}"></div>`:''}
-     ${m.kind==='join'?(inviteGroup()?`<div class="hint2" style="margin:0 0 10px">You'll join <b>${esc(inviteGroup().name)}</b> from your invite link.</div>`:'')
+     ${m.kind==='join'?(inviteGroup()?`<div class="hint2" style="margin:0 0 10px">After you create your profile, a request to join <b>${esc(inviteGroup().name)}</b> will be sent automatically.</div>`:'')
       :false?`<div class="field"><label>${t('grpL')}</label><div class="chk-list">${visGroups().map(x=>{const on=p.id?groupsOf(p).includes(x.id):(cur()&&cur().id===x.id);return `<label class="chk"><input type="checkbox" class="f-grp" value="${esc(x.id)}" ${on?'checked':''}>${esc(x.name)}</label>`}).join('')}</div></div>`:''}<div class="err" id="f-err"></div>
      <div class="foot">${m.kind==='me'?`<button type="button" class="btn danger" data-a="delme">${m.armed?t('confirmDel'):t('delMe')}</button>`:''}<span class="sp"></span>
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${m.kind==='join'?t('save')+' →':t('save')}</button></div>`}
@@ -587,15 +587,14 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
     const stops=m.sid?p.stops.map(x=>x.id===m.sid?s:x):p.stops.concat(s);
     write('plans/'+p.id,r=>r.set(bodyOf(p,{stops})));if(dn(from)<S.start||dn(from)>S.start+winDays()-1)S.start=weekStart(dn(from));closeM()}
   else if(m.kind==='me'||m.kind==='join'){const label=$('f-name').value.trim(),base=$('f-base').value.trim();if(!label)return err('needName');
-    const groups=m.kind==='join'?(inviteGroup()?[inviteGroup().id]:[]):groupsOf(p);
     const p=S.people.find(q=>q.id===m.pid)||{id:S.me,stops:[],host:S.owner,joined:Date.now()};
+    const groups=m.kind==='join'?(inviteGroup()?[inviteGroup().id]:[]):groupsOf(p);
     const last=$('f-last')?$('f-last').value.trim():'';const needLn=$('f-last')&&(m.kind==='join'||!p.lnHash);
     if(needLn&&!last)return err('needLast');
     if(m.kind==='join'&&S.people.some(q=>q.id!==p.id&&norm(q.label)===norm(label)&&!q.lnHash))return err('dupName');
     const photo=m.photo||'',kind=m.kind;
     (async()=>{const extra=last?await lnFields(last):{};Object.assign(p,extra);
       write('plans/'+p.id,r=>r.set(bodyOf(p,{label,base,groups,photo,grpSet:true,host:p.id===S.me?S.owner:p.host})));
-      if(kind==='join'&&groups.length)write('approvals/'+groups[0]+'~'+p.id,r=>r.set({ok:true,by:'invite',at:Date.now()}));
       if(kind==='join'){S.fresh=false;S.people.push({...p,label,base,groups,photo});if(groups.length)S.gid=groups.includes((cur()||{}).id)?cur().id:groups[0];open('add',S.me)}else closeM()})()}
   else if(m.kind==='settings'){const title=$('f-title').value.trim(),sub=$('f-sub').value.trim();write('meta/info',r=>r.set({title,sub}));closeM()}
   else if(m.kind==='editgrp'||m.kind==='newgrp'){const name=$('f-gname').value.trim();if(!name)return err('needName');
