@@ -139,6 +139,9 @@ body.locked .blk,body.locked .acts{display:none}
 .bar.busy .sg,.bar.busy:hover .sg{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--c)}
 .bz{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;margin-left:5px;padding:0 5px;border-radius:3px;background:var(--ink);color:var(--bg);vertical-align:1px}
 .tag.busy{background:var(--ink);color:var(--bg)}
+.bsg{position:absolute;bottom:3px;height:8px;border-radius:2px;background:repeating-linear-gradient(135deg,var(--c) 0 3px,var(--bg) 3px 6px);box-shadow:inset 0 0 0 1.5px var(--c)}
+.brow{display:flex;align-items:center;gap:6px;margin-bottom:6px}.brow input{flex:1;padding:7px 8px;border:1px solid var(--taupe);border-radius:4px;background:var(--bg);font-size:15px}
+.rmb{font-size:18px;text-decoration:none;width:30px;height:30px}.bacts{display:flex;gap:6px;flex-wrap:wrap}
 .bar.tent .sg{background:none;border:2px dashed var(--c);height:8px}
 .bar.cutl .sg{border-top-left-radius:0;border-bottom-left-radius:0}.bar.cutr .sg{border-top-right-radius:0;border-bottom-right-radius:0}
 .bar:hover,.bar:focus-visible{z-index:3;outline:none}.bar:hover .sg,.bar:focus-visible .sg{background:var(--c)}.bar:hover .lb{overflow:visible}
@@ -228,7 +231,7 @@ const T={en:{kick:'SHARED WHEREABOUTS',title:'Share your schedule!',tabs:['Right
  today:'Today',in:'In',until:'until',from:'from',next:'Next',home:'Based in',noPlans:'No stops shared yet.',nothing:'Nothing here yet.',
  noMeet:'No overlaps yet. When two people add the same city for overlapping dates, it will show up here.',
  emptyAll:'No one has added a schedule yet.',tent:'Tentative',conf:'Confirmed',you:'You',host:'Host',past:'Past stops',edit:'Edit',
- place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy (not free to meet up)',busy:'Busy',save:'Save',cancel:'Cancel',del:'Delete',
+ place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',save:'Save',cancel:'Cancel',del:'Delete',
  needPlace:'Add a place.',needDates:'Add both an arrival and a departure date.',badDates:'The departure date is before the arrival date.',
  meT:'About you',nameL:'Your name (shown to others)',baseL:'Home city (optional)',needName:'Add a name.',
  setT:'Page title',titleL:'Title',subL:'Short description under the title (optional)',
@@ -277,7 +280,14 @@ function weekStart(n){const wd=(new Date(n*864e5).getUTCDay()+6)%7;return n-wd}
 S.start=weekStart(dn(TODAY));
 
 function person(d){const x=d.data()||{};return{id:d.id,groups:(Array.isArray(x.groups)?x.groups:[]).map(String),label:String(x.label||''),base:String(x.base||''),host:!!x.host,joined:+x.joined||0,
-  stops:(Array.isArray(x.stops)?x.stops:[]).filter(s=>s&&validD(s.from)&&validD(s.to)).map(s=>({id:String(s.id||Math.random()),place:String(s.place||''),from:s.from,to:s.to<s.from?s.from:s.to,note:String(s.note||''),tent:!!s.tent,busy:!!s.busy})).sort((a,b)=>a.from<b.from?-1:1)}}
+  stops:(Array.isArray(x.stops)?x.stops:[]).filter(s=>s&&validD(s.from)&&validD(s.to)).map(s=>({id:String(s.id||Math.random()),place:String(s.place||''),from:s.from,to:s.to<s.from?s.from:s.to,note:String(s.note||''),tent:!!s.tent,busy:parseBusy(s.busy,s.from,s.to<s.from?s.from:s.to)})).sort((a,b)=>a.from<b.from?-1:1)}}
+function parseBusy(b,f,t){if(b===true)return[{from:f,to:t}];if(!Array.isArray(b))return[];
+  return b.filter(x=>x&&validD(x.from)&&validD(x.to)).map(x=>({from:x.from<f?f:x.from,to:x.to>t?t:x.to})).filter(x=>x.from<=x.to).sort((a,c)=>a.from<c.from?-1:1)}
+function freeSegs(s){let segs=[[dn(s.from),dn(s.to)]];for(const b of s.busy||[]){const bf=dn(b.from),bt=dn(b.to),nx=[];
+  for(const[a,c]of segs){if(bt<a||bf>c){nx.push([a,c]);continue}if(bf>a)nx.push([a,bf-1]);if(bt<c)nx.push([bt+1,c])}segs=nx}return segs.map(([a,c])=>[iso(a),iso(c)])}
+function isWhole(s){return s.busy&&s.busy.length>0&&freeSegs(s).length===0}
+function busyTxt(s){return s.busy.map(b=>range(b.from,b.to)).join(', ')}
+function brow(f,t){return `<div class="brow"><input type="date" class="bf" value="${esc(f)}" aria-label="Busy from"><span>–</span><input type="date" class="bt" value="${esc(t)}" aria-label="Busy until"><button type="button" class="lk rmb" data-a="rmbusy" aria-label="Remove">×</button></div>`}
 function groupsOf(p){return p.groups&&p.groups.length?p.groups:(S.groups[0]?[S.groups[0].id]:[])}
 function cur(){return S.groups.find(g=>g.id===(S.gid||savedG))||S.groups[0]||null}
 function inCur(p){const g=cur();return !g||groupsOf(p).includes(g.id)}
@@ -344,14 +354,16 @@ function renderTL(){
   for(const p of ps){
     const vis=p.stops.filter(s=>dn(s.to)>=a&&dn(s.from)<=b);
     const bars=vis.map(s=>{const f=Math.max(dn(s.from),a),e=Math.min(dn(s.to),b);
-      return `<button class="bar${s.tent?' tent':''}${s.busy?' busy':''}${dn(s.from)<a?' cutl':''}${dn(s.to)>b?' cutr':''}" data-a="stop" data-p="${esc(p.id)}" data-s="${esc(s.id)}"
-        style="left:calc(${pct(f)}% + 1px);width:calc(${((e-f+1)/N*100).toFixed(3)}% - 2px)" title="${esc(s.place+' · '+range(s.from,s.to)+(s.busy?' · '+t('busy'):''))}"><span class="lb">${esc(s.place)}${s.busy?`<em class="bz">${t('busy')}</em>`:''}</span><i class="sg"></i></button>`}).join('');
+      const bz=isWhole(s)?'':(s.busy||[]).map(x=>{const bf=Math.max(dn(x.from),f),bt=Math.min(dn(x.to),e);if(bf>bt)return'';const W=e-f+1;
+        return `<i class="bsg" style="left:${((bf-f)/W*100).toFixed(2)}%;width:${((bt-bf+1)/W*100).toFixed(2)}%"></i>`}).join('');
+      return `<button class="bar${s.tent?' tent':''}${isWhole(s)?' busy':''}${dn(s.from)<a?' cutl':''}${dn(s.to)>b?' cutr':''}" data-a="stop" data-p="${esc(p.id)}" data-s="${esc(s.id)}"
+        style="left:calc(${pct(f)}% + 1px);width:calc(${((e-f+1)/N*100).toFixed(3)}% - 2px)" title="${esc(s.place+' · '+range(s.from,s.to)+(s.busy.length?' · '+t('busy')+' '+busyTxt(s):''))}"><span class="lb">${esc(s.place)}${isWhole(s)?`<em class="bz">${t('busy')}</em>`:''}</span><i class="sg"></i>${bz}</button>`}).join('');
     html+=`<div class="tl-row" style="--c:${colorOf(p.id)}"><div class="tl-name"><span class="dot"></span><span>${esc(nameOf(p))}</span></div><div class="tl-track">${bars}</div></div>`}
   const nowIn=td>=a&&td<=b?`<div class="nowline" style="left:calc(${nw} + (100% - ${nw}) * ${((td-a+.5)/N).toFixed(4)})"><b>${t('today')}</b></div>`:'';
   $('tl').innerHTML=html+nowIn;
 }
 function findMeets(){
-  const out=[],all=[];for(const p of vis())for(const s of p.stops)if(s.to>=TODAY&&!s.busy&&norm(s.place))all.push({p,s});
+  const out=[],all=[];for(const p of vis())for(const s of p.stops)if(s.to>=TODAY&&norm(s.place))for(const fr of freeSegs(s))if(fr[1]>=TODAY)all.push({p,s:{...s,from:fr[0],to:fr[1]}});
   const groups={};for(const x of all)(groups[norm(x.s.place)]=groups[norm(x.s.place)]||[]).push(x);
   for(const g of Object.values(groups)){
     for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const A=g[i],B=g[j];if(A.p.id===B.p.id)continue;
@@ -367,7 +379,7 @@ function renderMeets(ms){
     return `<div class="meet"><b>${esc(m.place)}</b><div class="ppl">${esc(names.join(lang==='zh'?'、':', '))}</div><div class="d">${esc(range(m.from,m.to))} · ${days} ${days===1?t('day'):t('days')}</div></div>`}).join('');
 }
 function stopRow(p,s){const past=s.to<TODAY;
-  return `<li class="${past?'past':''}"><span class="stop-dt">${esc(s.from===s.to?mdy(s.from):mdy(s.from)+' – '+mdy(s.to))}</span><span class="stop-pl">${esc(s.place)}</span>${s.busy?`<span class="tag busy">${t('busy')}</span>`:''}${s.tent?`<span class="tag">${t('tent')}</span>`:''}
+  return `<li class="${past?'past':''}"><span class="stop-dt">${esc(s.from===s.to?mdy(s.from):mdy(s.from)+' – '+mdy(s.to))}</span><span class="stop-pl">${esc(s.place)}</span>${s.busy.length?`<span class="tag busy">${esc(isWhole(s)?t('busy'):t('busy')+' '+busyTxt(s))}</span>`:''}${s.tent?`<span class="tag">${t('tent')}</span>`:''}
     ${canEdit(p)?`<button class="lk ipen" data-a="stop" data-p="${esc(p.id)}" data-s="${esc(s.id)}" aria-label="${t('edit')}" title="${t('edit')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button>`:''}${s.note?`<span class="stop-nt">${esc(s.note)}</span>`:''}</li>`}
 function renderPeople(){
   const ps=ordered();
@@ -388,8 +400,8 @@ function setG(id){S.gid=id;try{localStorage.setItem('wwb-g',id)}catch(e){}}
 function closeM(){$('bd').classList.remove('show');modal=null}
 function drawModal(){const m=modal,f=$('mf');if(!m)return;
   if(m.kind==='stop'||m.kind==='add'){const p=S.people.find(q=>q.id===m.pid);const s=p&&p.stops.find(x=>x.id===m.sid);
-    if(m.kind==='stop'&&p&&!canEdit(p)){f.innerHTML=`<h3>${esc(s?s.place:'')}</h3><div class="ro"><p><b>${esc(nameOf(p))}</b></p><p>${esc(s?range(s.from,s.to):'')}${s&&s.tent?' · '+t('tent'):''}${s&&s.busy?' · '+t('busy'):''}</p>${s&&s.note?`<p class="nt" style="white-space:pre-wrap">${esc(s.note)}</p>`:''}</div><div class="foot"><button type="button" class="btn sec" data-a="close">${t('close')}</button></div>`;return}
-    const v=s||{place:'',from:'',to:'',note:'',tent:false,busy:false};
+    if(m.kind==='stop'&&p&&!canEdit(p)){f.innerHTML=`<h3>${esc(s?s.place:'')}</h3><div class="ro"><p><b>${esc(nameOf(p))}</b></p><p>${esc(s?range(s.from,s.to):'')}${s&&s.tent?' · '+t('tent'):''}${s&&s.busy.length?' · '+t('busy')+' '+busyTxt(s):''}</p>${s&&s.note?`<p class="nt" style="white-space:pre-wrap">${esc(s.note)}</p>`:''}</div><div class="foot"><button type="button" class="btn sec" data-a="close">${t('close')}</button></div>`;return}
+    const v=s||{place:'',from:'',to:'',note:'',tent:false,busy:[]};
     f.innerHTML=`<h3>${s?t('editStop'):t('newStop')}</h3>
      <div class="field"><label for="f-place">${t('place')}</label><input id="f-place" maxlength="80" value="${esc(v.place)}" autocomplete="off" list="places">${p&&p.base?`<button type="button" class="qchip" data-a="usebase"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>${esc(p.base)}</button>`:''}</div>
      <datalist id="places">${[...new Set(S.people.flatMap(q=>q.stops.map(x=>x.place)).concat(S.people.map(q=>q.base)).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
@@ -397,7 +409,8 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
      <div class="field"><label for="f-to">${t('end')}</label><input id="f-to" type="date" value="${esc(v.to)}"></div></div>
      <div class="field"><label for="f-note">${t('note')}</label><textarea id="f-note" maxlength="400">${esc(v.note)}</textarea></div>
      <label class="chk"><input id="f-tent" type="checkbox" ${v.tent?'checked':''}>${t('tentL')}</label>
-     <label class="chk" style="margin-top:8px"><input id="f-busy" type="checkbox" ${v.busy?'checked':''}>${t('busyL')}</label>
+     <div class="field" style="margin-top:14px;margin-bottom:0"><label>${t('busyL')}</label><div id="f-busy">${v.busy.map(b=>brow(b.from,b.to)).join('')}</div>
+     <div class="bacts"><button type="button" class="qchip" data-a="addbusy">+ ${t('addBusy')}</button><button type="button" class="qchip" data-a="wholebusy">${t('wholeBusy')}</button></div></div>
      <div class="err" id="f-err"></div>
      <div class="foot">${s?`<button type="button" class="btn danger" data-a="delstop">${m.armed?t('confirmDel'):t('del')}</button>`:''}<span class="sp"></span>
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${t('save')}</button></div>`}
@@ -428,7 +441,9 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
   if(m.kind==='add'||m.kind==='stop'){const p=S.people.find(q=>q.id===m.pid);if(!p)return closeM();
     const place=$('f-place').value.trim(),from=$('f-from').value,to=$('f-to').value;
     if(!place)return err('needPlace');if(!validD(from)||!validD(to))return err('needDates');if(to<from)return err('badDates');
-    const s={id:m.sid||('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),place,from,to,note:$('f-note').value.trim(),tent:$('f-tent').checked,busy:$('f-busy').checked};
+    const busy=[...document.querySelectorAll('#f-busy .brow')].map(r=>({from:r.querySelector('.bf').value,to:r.querySelector('.bt').value})).filter(x=>x.from||x.to);
+    if(busy.some(x=>!validD(x.from)||!validD(x.to)||x.from>x.to||x.from<from||x.to>to))return err('badBusy');
+    const s={id:m.sid||('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),place,from,to,note:$('f-note').value.trim(),tent:$('f-tent').checked,busy};
     const stops=m.sid?p.stops.map(x=>x.id===m.sid?s:x):p.stops.concat(s);
     write('plans/'+p.id,r=>r.set(bodyOf(p,{stops})));if(dn(from)<S.start||dn(from)>S.start+winDays()-1)S.start=weekStart(dn(from));closeM()}
   else if(m.kind==='me'||m.kind==='join'){const label=$('f-name').value.trim(),base=$('f-base').value.trim();if(!label)return err('needName');
@@ -443,6 +458,9 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
 });
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeM();
+  if(a==='addbusy'){$('f-busy').insertAdjacentHTML('beforeend',brow($('f-from').value,$('f-to').value));return}
+  if(a==='wholebusy'){$('f-busy').innerHTML=brow($('f-from').value,$('f-to').value);return}
+  if(a==='rmbusy'){b.closest('.brow').remove();return}
   if(a==='usebase'){const p=modal&&S.people.find(q=>q.id===modal.pid);if(p&&p.base){$('f-place').value=p.base;$('f-from').focus()}return}
   if(a==='join')return open('join',S.me);
   if(a==='add')return open('add',b.dataset.p);
