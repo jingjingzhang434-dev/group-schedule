@@ -357,8 +357,9 @@ function gateResults(){return;const q=norm($('g-name').value);const box=$('g-res
   const hits=S.people.filter(p=>norm(p.label).includes(q)).slice(0,8);
   box.innerHTML=hits.length?hits.map(p=>`<button class="gres" data-a="g-pick" data-p="${esc(p.id)}"><span class="mini" style="${avStyle(p)}"></span><span><b>${esc(nameOf(p))}</b>${p.base?`<br><span class="base">${esc(t('home')+' '+p.base)}</span>`:''}</span></button>`).join('')
     :`<div class="gnone">No profile with that name. <button class="lk" data-a="g-new">Create a new profile</button></div>`}
-let hostFixed=false;
+let hostFixed=false,pwAsked=false;
 function render(){renderGate();
+  {const me=mine();if(me&&!me.pwHash&&S.loaded&&!pwAsked&&!modal){pwAsked=true;setTimeout(()=>{if(!modal)open('me',me.id)},400)}}
   {const me=mine();if(S.owner&&me&&!me.host&&!hostFixed&&S.loaded){hostFixed=true;me.host=true;write('plans/'+me.id,r=>r.set(bodyOf(me,{host:true})))}}
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
@@ -498,6 +499,7 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
        <label class="qchip" style="margin:0;cursor:pointer">${m.photo?t('changePhoto'):t('addPhoto')}<input type="file" accept="image/*" id="f-photo" hidden></label>${m.photo?`<button type="button" class="lk" data-a="rmphoto">${t('rmPhoto')}</button>`:''}</div></div>
      <div class="field"><label for="f-name">${t('nameL')}</label><input id="f-name" maxlength="40" value="${esc(p.label||'')}"></div>
      <div class="field"><label for="f-base">${t('baseL')}</label><input id="f-base" maxlength="60" value="${esc(p.base||'')}"></div>
+     ${m.kind==='me'&&p.id===S.me&&!p.pwHash?`<div class="banner" style="margin:0 0 12px">Please set a password to protect your profile. You'll need it to log in next time.</div>`:''}
      ${(m.kind==='join'||p.id===S.me)?`<div class="two"><div class="field"><label for="f-pw">${m.kind==='join'||!p.pwHash?'Password':'New password (optional)'}</label><input id="f-pw" type="password" maxlength="64" autocomplete="new-password"></div>
        <div class="field"><label for="f-pw2">Repeat password</label><input id="f-pw2" type="password" maxlength="64" autocomplete="new-password"></div></div>`:''}
      ${S.groups.length?`<div class="field"><label>${t('grpL')}</label><div class="chk-list">${S.groups.map(x=>{const on=p.id?groupsOf(p).includes(x.id):(cur()&&cur().id===x.id);return `<label class="chk"><input type="checkbox" class="f-grp" value="${esc(x.id)}" ${on?'checked':''}>${esc(x.name)}</label>`}).join('')}</div></div>`:''}<div class="err" id="f-err"></div>
