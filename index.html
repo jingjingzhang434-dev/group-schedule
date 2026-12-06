@@ -79,9 +79,9 @@ body.locked .blk,body.locked .acts{display:none}
 .av.big{width:56px;height:56px;margin:0;font-size:17px;border:0}
 .pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mini{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;flex:none}
-.pav{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;border:2px solid var(--bg);box-shadow:0 0 0 1.5px var(--c)}
-.pav.lg{width:34px;height:34px;font-size:12.5px}.pav.cjk{font-size:9.5px}.pav.lg.cjk{font-size:11px}.pav.ph-on{color:transparent}
-.av{box-shadow:0 0 0 2px var(--c)}.av.plus,.av.more{box-shadow:none}
+.pav{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}
+.pav.lg{width:36px;height:36px;font-size:12.5px}.pav.cjk{font-size:9.5px}.pav.lg.cjk{font-size:11px}.pav.ph-on{color:transparent}
+.av:not(.plus):not(.more):not(.big){border:2px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--bg)}
 .av.cjk{font-size:12px;letter-spacing:-.02em}
 .av.more{background:var(--cream);color:var(--ink)}
 .av.plus{margin-left:2px;background:none;color:var(--muted);border:1.5px dashed var(--taupe);font-size:22px;font-weight:400}
@@ -400,7 +400,7 @@ function errText(c){
   if(/not-found|NOT_FOUND|does not exist/i.test(c))return "Couldn't save: no Firestore database yet. In Firebase, open Firestore Database and click Create database. ("+c+")";
   if(/unavailable|offline/i.test(c))return "Can't reach the database right now. Check your connection and reload. ("+c+")";
   return "Couldn't save. ("+c+")"}
-function badge(p){return p.id===S.me?`<span class="tag you">${t('you')}</span>`:p.host?`<span class="tag">${t('host')}</span>`:''}
+function badge(p){return ''}
 function renderNow(){
   const ps=ordered();
   if(!ps.length){$('nowgrid').innerHTML=`<div class="empty">${S.loaded?t('emptyAll'):t('loading')}</div>`;return}
