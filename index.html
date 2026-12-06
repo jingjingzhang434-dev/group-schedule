@@ -82,6 +82,7 @@ body.locked .blk,body.locked .acts{display:none}
 .pav{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}
 .pav.lg{width:36px;height:36px;font-size:12.5px}.pav.cjk{font-size:9.5px}.pav.lg.cjk{font-size:11px}.pav.ph-on{color:transparent}
 .av:not(.plus):not(.more):not(.big){border:2px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--bg)}
+.pav,.av:not(.plus):not(.more){background-color:transparent;background-image:var(--img,linear-gradient(var(--c),var(--c))),linear-gradient(#fff,#fff);background-clip:content-box,padding-box;background-origin:content-box,padding-box;background-size:cover,auto;background-position:center,center;background-repeat:no-repeat}
 .av.cjk{font-size:12px;letter-spacing:-.02em}
 .av.more{background:var(--cream);color:var(--ink)}
 .av.plus{margin-left:2px;background:none;color:var(--muted);border:1.5px dashed var(--taupe);font-size:22px;font-weight:400}
@@ -331,7 +332,7 @@ function isWhole(s){return s.busy&&s.busy.length>0&&freeSegs(s).length===0}
 function busyTxt(s){return s.busy.map(bTxt).join(', ')}
 function brow(f,t,ft,tt){return `<div class="brow"><div class="bcell"><input type="date" class="bf" value="${esc(f)}" aria-label="Busy from date"><input type="time" class="bft" value="${esc(ft||'')}" aria-label="Busy from time (optional)"></div><span>–</span><div class="bcell"><input type="date" class="bt" value="${esc(t)}" aria-label="Busy until date"><input type="time" class="btt" value="${esc(tt||'')}" aria-label="Busy until time (optional)"></div><button type="button" class="lk rmb" data-a="rmbusy" aria-label="Remove">×</button></div>`}
 function okPhoto(v){return typeof v==='string'&&v.length<120000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:''}
-function avStyle(p){return `--c:${colorOf(p.id)}${p.photo?`;background-image:url('${p.photo}')`:''}`}
+function avStyle(p){return `--c:${colorOf(p.id)}${p.photo?`;--img:url('${p.photo}')`:''}`}
 function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
   const S2=128,c=document.createElement('canvas');c.width=c.height=S2;const k=Math.min(im.width,im.height),x=(im.width-k)/2,y=(im.height-k)/2;
   c.getContext('2d').drawImage(im,x,y,k,k,0,0,S2,S2);res(c.toDataURL('image/jpeg',.82))};im.src=fr.result};fr.readAsDataURL(file)})}
@@ -503,7 +504,7 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${t('save')}</button></div>`}
   else if(m.kind==='me'||m.kind==='join'){const p=S.people.find(q=>q.id===m.pid)||{label:S.names[S.me]||'',base:''};if(m.photo===undefined)m.photo=p.photo||'';
     const others=m.kind==='join'?S.people.filter(q=>q.id!==S.me):[];
-    f.innerHTML=`<h3>${t('meT')}</h3>${others.length?`<div class="field"><label>${t('claim')}</label><div class="groups" style="margin:0">${others.map(q=>`<button type="button" class="gchip" style="padding:0 12px" data-a="claim" data-p="${esc(q.id)}">${esc(nameOf(q))}</button>`).join('')}</div></div>`:''}<div class="field"><label>${t('photoL')}</label><div class="pick"><span class="av big${m.photo?' ph-on':''}" id="f-prev" style="--c:${colorOf(p.id||S.me)}${m.photo?`;background-image:url('${m.photo}')`:''}">${m.photo?'':esc(initials(p.label||'?'))}</span>
+    f.innerHTML=`<h3>${t('meT')}</h3>${others.length?`<div class="field"><label>${t('claim')}</label><div class="groups" style="margin:0">${others.map(q=>`<button type="button" class="gchip" style="padding:0 12px" data-a="claim" data-p="${esc(q.id)}">${esc(nameOf(q))}</button>`).join('')}</div></div>`:''}<div class="field"><label>${t('photoL')}</label><div class="pick"><span class="av big${m.photo?' ph-on':''}" id="f-prev" style="--c:${colorOf(p.id||S.me)}${m.photo?`;--img:url('${m.photo}')`:''}">${m.photo?'':esc(initials(p.label||'?'))}</span>
        <label class="qchip" style="margin:0;cursor:pointer">${m.photo?t('changePhoto'):t('addPhoto')}<input type="file" accept="image/*" id="f-photo" hidden></label>${m.photo?`<button type="button" class="lk" data-a="rmphoto">${t('rmPhoto')}</button>`:''}</div></div>
      <div class="field"><label for="f-name">${t('nameL')}</label><input id="f-name" maxlength="40" value="${esc(p.label||'')}"></div>
      <div class="field"><label for="f-base">${t('baseL')}</label><input id="f-base" maxlength="60" value="${esc(p.base||'')}"></div>
