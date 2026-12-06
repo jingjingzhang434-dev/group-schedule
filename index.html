@@ -76,7 +76,7 @@ body.locked .blk,body.locked .acts{display:none}
 .av{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font:600 13.5px/1 "Figtree","Noto Sans SC",sans-serif;border:2.5px solid var(--bg);margin-left:-10px;display:flex;align-items:center;justify-content:center;padding:0;flex:none;text-decoration:none;transition:transform .15s;position:relative}
 .av:hover,.av:focus-visible{transform:translateY(-3px);z-index:2;outline:none}
 .av.ph-on{background-size:cover;background-position:center;color:transparent}
-.av.big{width:56px;height:56px;margin:0;font-size:17px;border:0}
+.av.big{width:60px;height:60px;margin:0;font-size:17px;border:2px solid var(--c);padding:3px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;box-shadow:none}
 .pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mini{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;flex:none}
 .pav{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}
@@ -154,8 +154,8 @@ body.locked .blk,body.locked .acts{display:none}
 .tl-foot{display:flex;justify-content:flex-end;margin-top:6px}
 .todaylk{background:none;border:0;padding:6px 2px;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;min-height:32px}.todaylk:hover{color:var(--ink)}
 .tl-row{display:grid;grid-template-columns:var(--nw) minmax(0,1fr)}
-.tl-name{padding:0 10px 0 0;font-weight:600;font-size:13px;display:flex;gap:7px;align-items:center;overflow:hidden}
-.tl-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-name{padding:0 10px 0 2px;font-weight:600;font-size:13px;display:flex;gap:7px;align-items:center}
+.tl-name .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
 .tl-track{position:relative;height:64px}
 .tl-track::before{content:"";position:absolute;left:0;right:0;top:31px;height:2px;background:var(--line);border-radius:1px}
@@ -415,7 +415,7 @@ function renderNow(){
 function renderTL(){
   const N=winDays(),a=S.start,b=a+N-1,ps=ordered(),L=lang==='zh'?'zh-CN':'en-US';
   $('range').textContent=mdy(iso(a))+' – '+mdy(iso(b));
-  const nwPx=$('tl').clientWidth<520?84:140,nw=nwPx+'px';$('tl').style.setProperty('--nw',nw);
+  const nwPx=$('tl').clientWidth<520?104:150,nw=nwPx+'px';$('tl').style.setProperty('--nw',nw);
   const TW=Math.max(100,$('tl').clientWidth-nwPx);
   const td=dn(TODAY),pc=n=>((n-a)/N*100).toFixed(3),px=n=>(n-a)/N*TW;let ticks='';
   for(let i=0;i<N;i++){const n=a+i,d=new Date(n*864e5);
@@ -442,7 +442,7 @@ function renderTL(){
       const x=Math.max(0,px(f)),w=tw(s.place)+(whole?36:0)+4;let side;
       if(x>=upEnd+8){side='up';upEnd=x+w}else if(x>=dnEnd+8){side='dn';dnEnd=x+w}else if(upEnd<=dnEnd){side='up';upEnd=x+w}else{side='dn';dnEnd=x+w}
       labs+=`<button class="lab ${side}" ${ds} tabindex="-1" style="left:${pc(f)}%">${esc(s.place)}${whole?`<em class="bz">${t('busy')}</em>`:''}</button>`}
-    html+=`<div class="tl-row" style="--c:${colorOf(p.id)}"><div class="tl-name">${avHTML(p)}<span>${esc(nameOf(p))}</span></div><div class="tl-track">${segs}${labs}</div></div>`}
+    html+=`<div class="tl-row" style="--c:${colorOf(p.id)}"><div class="tl-name">${avHTML(p)}<span class="tn">${esc(nameOf(p))}</span></div><div class="tl-track">${segs}${labs}</div></div>`}
   const nowIn=td>=a&&td<=b?`<div class="nowline" style="left:calc(${nw} + (100% - ${nw}) * ${((td-a+.5)/N).toFixed(4)})"><b>${t('today')}</b></div>`:'';
   $('tl').innerHTML=html+nowIn;
 }
