@@ -123,7 +123,7 @@ body.locked .blk,body.locked .acts{display:none}
 </style>
 <div class="gate" id="gate" hidden><div class="gcard">
   <h2 style="margin-bottom:18px">Welcome!</h2>
-  <div class="gopts"><button class="gopt" data-a="g-login"><b>Log in</b><span>I already have a profile</span></button><button class="gopt" data-a="g-new"><b>Create a new profile</b><span>I'm new here</span></button></div>
+  <div class="gopts"><button class="gopt" data-a="g-login"><b>Log in</b></button><button class="gopt" data-a="g-new"><b>Create a new profile</b></button></div>
   <form class="glogin" id="glogin" hidden novalidate><div class="field" style="margin-bottom:4px"><label>Tap your first name</label></div><div class="glist" id="g-list"></div>
     <div id="g-step" hidden><div class="field"><label for="g-last">Your last name</label><input id="g-last" maxlength="40" autocomplete="family-name" autocapitalize="words"></div>
     <div class="err" id="g-err"></div><button class="btn" type="submit" style="border-radius:999px;width:100%">Log in</button></div></form>
@@ -567,7 +567,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='g-pick'){S.me=b.dataset.p;try{localStorage.setItem('wwb-me',S.me)}catch(e){}return render()}
   if(a==='g-new'){S.fresh=true;S.me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('wwb-me',S.me)}catch(e){}render();return open('join',S.me)}
   if(a==='logout'){S.me=null;try{localStorage.removeItem('wwb-me')}catch(e){}$('glogin').hidden=true;gSel=null;$('g-last').value='';$('g-err').textContent='';document.querySelectorAll('.gopt').forEach(x=>x.classList.remove('on'));return render()}
-  if(a==='claim'){S.me=b.dataset.p;try{localStorage.setItem('wwb-me',S.me)}catch(e){}closeM();return render()}
+  if(a==='claim'){S.me=null;S.fresh=false;try{localStorage.removeItem('wwb-me')}catch(e){}closeM();gSel=b.dataset.p;$('glogin').hidden=false;
+    document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',x.dataset.a==='g-login'));render();renderGList();$('g-err').textContent='';setTimeout(()=>$('g-last').focus(),50);return}
   if(a==='goto'){const el=document.querySelector(`.person[data-id="${CSS.escape(b.dataset.p)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}return}
   if(a==='editgrp'){open('editgrp');modal.gid=b.dataset.g;return drawModal()}
   if(a==='newgrp')return open(a);
