@@ -94,7 +94,7 @@ body.locked .blk,body.locked .acts{display:none}
 <style>
 .wrap{max-width:1120px;margin:0 auto;padding:30px 28px 90px}
 .blk{margin-bottom:76px}
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .section-head h2{font-size:clamp(21px,2.4vw,26px);line-height:1.1}
 .section-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
 .nowgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
@@ -126,6 +126,8 @@ body.locked .blk,body.locked .acts{display:none}
 .arw:hover,.arw:focus-visible{color:var(--ink);background:var(--cream);outline:none}
 .tl-ctl .range{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tl{position:relative}
+.tl-foot{display:flex;justify-content:flex-end;margin-top:6px}
+.todaylk{background:none;border:0;padding:6px 2px;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;min-height:32px}.todaylk:hover{color:var(--ink)}
 .tl-row{display:grid;grid-template-columns:var(--nw) minmax(0,1fr)}
 .tl-name{padding:0 10px 0 0;font-weight:600;font-size:13px;display:flex;gap:7px;align-items:center;overflow:hidden}
 .tl-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -161,6 +163,7 @@ body.locked .blk,body.locked .acts{display:none}
       <span class="range" id="range"></span>
       <button class="arw" id="next" aria-label="Next week"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
   <div class="tl" id="tl"></div>
+  <div class="tl-foot"><button class="todaylk" id="today">Back to today</button></div>
 </section>
 
 
@@ -530,6 +533,7 @@ document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',
 const shift=k=>{S.start+=k;renderTL()};
 $('prev').addEventListener('click',()=>shift(-7));
 $('next').addEventListener('click',()=>shift(7));
+$('today').addEventListener('click',()=>{S.start=weekStart(dn(TODAY));renderTL()});
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('tl').clientWidth;if(Math.abs(w-lastW)>40){lastW=w;renderTL()}});ro.observe($('tl'));
 
 render();
