@@ -122,7 +122,9 @@ body.locked .blk,body.locked .acts{display:none}
 <div class="gate" id="gate" hidden><div class="gcard">
   <h2>Welcome!</h2><p class="gsub">Who are you?</p>
   <div class="gopts"><button class="gopt" data-a="g-login"><b>Log in</b><span>I already have a profile</span></button><button class="gopt" data-a="g-new"><b>Create a new profile</b><span>I'm new here</span></button></div>
-  <div class="glogin" id="glogin" hidden><div class="field"><label for="g-name">Your name</label><input id="g-name" maxlength="40" autocomplete="off" placeholder="Type your name"></div><div id="g-res"></div></div>
+  <form class="glogin" id="glogin" hidden novalidate><div class="field"><label for="g-name">Your name</label><input id="g-name" maxlength="40" autocomplete="username" placeholder="Your name"></div>
+    <div class="field"><label for="g-pw">Password</label><input id="g-pw" type="password" maxlength="64" autocomplete="current-password"></div>
+    <div class="err" id="g-err"></div><button class="btn" type="submit" style="border-radius:999px;width:100%">Log in</button></form>
 </div></div>
 <main class="wrap">
 <div class="lock" id="lock"></div>
@@ -259,7 +261,7 @@ const T={en:{kick:'SHARED WHEREABOUTS',title:'Share your schedule!',tabs:['Right
  today:'Today',in:'In',until:'until',from:'from',next:'Next',home:'Based in',noPlans:'No stops shared yet.',nothing:'Nothing here yet.',
  noMeet:'No overlaps yet. When two people add the same city for overlapping dates, it will show up here.',
  emptyAll:'No one has added a schedule yet.',tent:'Tentative',conf:'Confirmed',you:'You',host:'Host',past:'Past stops',edit:'Edit',
- place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',photoL:'Photo (optional)',addPhoto:'Upload photo',changePhoto:'Change photo',rmPhoto:'Remove',badPhoto:"Couldn't read that image. Try a JPG or PNG.",busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',badBusyT:'The end time must be after the start time.',busyHint:'Times are optional. Leave them empty to mark whole days.',save:'Save',cancel:'Cancel',del:'Delete',
+ place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',needPw:'Choose a password.',shortPw:'Use at least 4 characters.',pwMismatch:'The two passwords don\'t match.',photoL:'Photo (optional)',addPhoto:'Upload photo',changePhoto:'Change photo',rmPhoto:'Remove',badPhoto:"Couldn't read that image. Try a JPG or PNG.",busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',badBusyT:'The end time must be after the start time.',busyHint:'Times are optional. Leave them empty to mark whole days.',save:'Save',cancel:'Cancel',del:'Delete',
  needPlace:'Add a place.',needDates:'Add both an arrival and a departure date.',badDates:'The departure date is before the arrival date.',
  meT:'About you',nameL:'Your name (shown to others)',baseL:'Home city (optional)',needName:'Add a name.',
  setT:'Page title',titleL:'Title',subL:'Short description under the title (optional)',
@@ -307,7 +309,7 @@ function winDays(){const w=$('tl').clientWidth;return w<520?14:w<760?21:42}
 function weekStart(n){const wd=(new Date(n*864e5).getUTCDay()+6)%7;return n-wd}
 S.start=weekStart(dn(TODAY));
 
-function person(d){const x=d.data()||{};return{id:d.id,photo:okPhoto(x.photo),groups:(Array.isArray(x.groups)?x.groups:[]).map(String),label:String(x.label||''),base:String(x.base||''),host:!!x.host,joined:+x.joined||0,
+function person(d){const x=d.data()||{};return{id:d.id,pwHash:String(x.pwHash||''),pwSalt:String(x.pwSalt||''),photo:okPhoto(x.photo),groups:(Array.isArray(x.groups)?x.groups:[]).map(String),label:String(x.label||''),base:String(x.base||''),host:!!x.host,joined:+x.joined||0,
   stops:(Array.isArray(x.stops)?x.stops:[]).filter(s=>s&&validD(s.from)&&validD(s.to)).map(s=>({id:String(s.id||Math.random()),place:String(s.place||''),from:s.from,to:s.to<s.from?s.from:s.to,note:String(s.note||''),tent:!!s.tent,busy:parseBusy(s.busy,s.from,s.to<s.from?s.from:s.to)})).sort((a,b)=>a.from<b.from?-1:1)}}
 function parseBusy(b,f,t){if(b===true)return[{from:f,to:t}];if(!Array.isArray(b))return[];
   return b.filter(x=>x&&validD(x.from)&&validD(x.to)).map(x=>({from:x.from<f?f:x.from,to:x.to>t?t:x.to,ft:x.from>=f&&okT(x.ft)?x.ft:'',tt:x.to<=t&&okT(x.tt)?x.tt:''}))
@@ -348,12 +350,16 @@ function mine(){return S.people.find(p=>p.id===S.me)}
 function canEdit(p){return !S.readOnly&&S.db&&S.me&&(p.id===S.me||S.owner)}
 function canJoin(){return !S.readOnly&&S.db&&S.me&&S.canWrite!==false&&!mine()}
 
+async function sha(txt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pwFields(pw){const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');return{pwSalt:salt,pwHash:await sha(salt+'|'+pw)}}
 function renderGate(){const gated=S.loaded&&!S.signedOut&&(!S.me||(!mine()&&!S.fresh));$('gate').hidden=!gated;document.body.classList.toggle('gated',gated);$('logout').hidden=!S.me||S.signedOut}
-function gateResults(){const q=norm($('g-name').value);const box=$('g-res');if(!q){box.innerHTML='';return}
+function gateResults(){return;const q=norm($('g-name').value);const box=$('g-res');if(!q){box.innerHTML='';return}
   const hits=S.people.filter(p=>norm(p.label).includes(q)).slice(0,8);
   box.innerHTML=hits.length?hits.map(p=>`<button class="gres" data-a="g-pick" data-p="${esc(p.id)}"><span class="mini" style="${avStyle(p)}"></span><span><b>${esc(nameOf(p))}</b>${p.base?`<br><span class="base">${esc(t('home')+' '+p.base)}</span>`:''}</span></button>`).join('')
     :`<div class="gnone">No profile with that name. <button class="lk" data-a="g-new">Create a new profile</button></div>`}
+let hostFixed=false;
 function render(){renderGate();
+  {const me=mine();if(S.owner&&me&&!me.host&&!hostFixed&&S.loaded){hostFixed=true;me.host=true;write('plans/'+me.id,r=>r.set(bodyOf(me,{host:true})))}}
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
   const meets=findMeets();
@@ -492,6 +498,8 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
        <label class="qchip" style="margin:0;cursor:pointer">${m.photo?t('changePhoto'):t('addPhoto')}<input type="file" accept="image/*" id="f-photo" hidden></label>${m.photo?`<button type="button" class="lk" data-a="rmphoto">${t('rmPhoto')}</button>`:''}</div></div>
      <div class="field"><label for="f-name">${t('nameL')}</label><input id="f-name" maxlength="40" value="${esc(p.label||'')}"></div>
      <div class="field"><label for="f-base">${t('baseL')}</label><input id="f-base" maxlength="60" value="${esc(p.base||'')}"></div>
+     ${(m.kind==='join'||p.id===S.me)?`<div class="two"><div class="field"><label for="f-pw">${m.kind==='join'||!p.pwHash?'Password':'New password (optional)'}</label><input id="f-pw" type="password" maxlength="64" autocomplete="new-password"></div>
+       <div class="field"><label for="f-pw2">Repeat password</label><input id="f-pw2" type="password" maxlength="64" autocomplete="new-password"></div></div>`:''}
      ${S.groups.length?`<div class="field"><label>${t('grpL')}</label><div class="chk-list">${S.groups.map(x=>{const on=p.id?groupsOf(p).includes(x.id):(cur()&&cur().id===x.id);return `<label class="chk"><input type="checkbox" class="f-grp" value="${esc(x.id)}" ${on?'checked':''}>${esc(x.name)}</label>`}).join('')}</div></div>`:''}<div class="err" id="f-err"></div>
      <div class="foot">${m.kind==='me'?`<button type="button" class="btn danger" data-a="delme">${m.armed?t('confirmDel'):t('delMe')}</button>`:''}<span class="sp"></span>
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${m.kind==='join'?t('save')+' →':t('save')}</button></div>`}
@@ -509,7 +517,7 @@ const chains={};
 function write(path,fn){const run=()=>fn(S.db.doc(path));S.status='saving';render();
   chains[path]=(chains[path]||Promise.resolve()).then(run).then(()=>{S.status='saved';render()},e=>{
     S.err=String((e&&(e.code||e.message))||'unknown');console.error(e);S.status='failed';render()});return chains[path]}
-function bodyOf(p,patch){return{photo:p.photo||'',groups:p.groups||[],label:p.label,base:p.base,host:p.host,joined:p.joined||Date.now(),stops:p.stops.map(s=>({id:s.id,place:s.place,from:s.from,to:s.to,note:s.note,tent:s.tent,busy:s.busy})),updated:Date.now(),...patch}}
+function bodyOf(p,patch){return{pwHash:p.pwHash||'',pwSalt:p.pwSalt||'',photo:p.photo||'',groups:p.groups||[],label:p.label,base:p.base,host:p.host,joined:p.joined||Date.now(),stops:p.stops.map(s=>({id:s.id,place:s.place,from:s.from,to:s.to,note:s.note,tent:s.tent,busy:s.busy})),updated:Date.now(),...patch}}
 
 $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)return;
   if(m.kind==='add'||m.kind==='stop'){const p=S.people.find(q=>q.id===m.pid);if(!p)return closeM();
@@ -524,8 +532,12 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
   else if(m.kind==='me'||m.kind==='join'){const label=$('f-name').value.trim(),base=$('f-base').value.trim();if(!label)return err('needName');
     const groups=[...document.querySelectorAll('.f-grp:checked')].map(x=>x.value);if(S.groups.length&&!groups.length)return err('needGrp');
     const p=S.people.find(q=>q.id===m.pid)||{id:S.me,stops:[],host:S.owner,joined:Date.now()};
-    const photo=m.photo||'';write('plans/'+p.id,r=>r.set(bodyOf(p,{label,base,groups,photo,host:p.id===S.me?S.owner:p.host})));
-    if(m.kind==='join'){S.people.push({...p,label,base,groups,photo});if(groups.length)S.gid=groups.includes((cur()||{}).id)?cur().id:groups[0];open('add',S.me)}else closeM()}
+    const pw=$('f-pw')?$('f-pw').value:'',pw2=$('f-pw2')?$('f-pw2').value:'';const needPw=$('f-pw')&&(m.kind==='join'||!p.pwHash);
+    if(needPw&&!pw)return err('needPw');if(pw&&pw.length<4)return err('shortPw');if(pw!==pw2)return err('pwMismatch');
+    const photo=m.photo||'',kind=m.kind;
+    (async()=>{const extra=pw?await pwFields(pw):{};Object.assign(p,extra);
+      write('plans/'+p.id,r=>r.set(bodyOf(p,{label,base,groups,photo,host:p.id===S.me?S.owner:p.host})));
+      if(kind==='join'){S.fresh=false;S.people.push({...p,label,base,groups,photo});if(groups.length)S.gid=groups.includes((cur()||{}).id)?cur().id:groups[0];open('add',S.me)}else closeM()})()}
   else if(m.kind==='settings'){const title=$('f-title').value.trim(),sub=$('f-sub').value.trim();write('meta/info',r=>r.set({title,sub}));closeM()}
   else if(m.kind==='editgrp'||m.kind==='newgrp'){const name=$('f-gname').value.trim();if(!name)return err('needName');
     if(m.kind==='newgrp'){const id='g'+Date.now().toString(36);write('groups/'+id,r=>r.set({name,created:Date.now(),by:S.me||''}));write('approvals/'+id+'~'+S.me,r=>r.set({ok:true,by:S.me||'',at:Date.now()}));setG(id);
@@ -544,10 +556,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='add')return open('add',b.dataset.p);
   if(a==='stop')return open('stop',b.dataset.p,b.dataset.s);
   if(a==='me')return open('me',b.dataset.p);
-  if(a==='g-login'){$('glogin').hidden=false;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',x===b));$('g-name').focus();gateResults();return}
+  if(a==='g-login'){$('glogin').hidden=false;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',x===b));$('g-name').focus();return}
   if(a==='g-pick'){S.me=b.dataset.p;try{localStorage.setItem('wwb-me',S.me)}catch(e){}return render()}
   if(a==='g-new'){S.fresh=true;S.me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('wwb-me',S.me)}catch(e){}render();return open('join',S.me)}
-  if(a==='logout'){S.me=null;try{localStorage.removeItem('wwb-me')}catch(e){}$('glogin').hidden=true;$('g-name').value='';document.querySelectorAll('.gopt').forEach(x=>x.classList.remove('on'));return render()}
+  if(a==='logout'){S.me=null;try{localStorage.removeItem('wwb-me')}catch(e){}$('glogin').hidden=true;$('g-name').value='';$('g-pw').value='';$('g-err').textContent='';document.querySelectorAll('.gopt').forEach(x=>x.classList.remove('on'));return render()}
   if(a==='claim'){S.me=b.dataset.p;try{localStorage.setItem('wwb-me',S.me)}catch(e){}closeM();return render()}
   if(a==='goto'){const el=document.querySelector(`.person[data-id="${CSS.escape(b.dataset.p)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}return}
   if(a==='editgrp'){open('editgrp');modal.gid=b.dataset.g;return drawModal()}
@@ -565,7 +577,14 @@ function keepForm(fn){const v={n:$('f-name')&&$('f-name').value,b:$('f-base')&&$
   if($('f-name'))$('f-name').value=v.n;if($('f-base'))$('f-base').value=v.b;document.querySelectorAll('.f-grp').forEach((x,i)=>{if(i in v.g)x.checked=v.g[i]})}
 $('mf').addEventListener('change',async ev=>{if(ev.target.id!=='f-photo'||!modal)return;const file=ev.target.files&&ev.target.files[0];if(!file)return;
   try{const url=await shrink(file);keepForm(()=>{modal.photo=url})}catch(e){err('badPhoto')}});
-$('g-name').addEventListener('input',gateResults);
+$('glogin').addEventListener('submit',async ev=>{ev.preventDefault();const name=norm($('g-name').value),pw=$('g-pw').value;const e=$('g-err');e.textContent='';
+  if(!name){e.textContent='Type your name.';return}
+  const cands=S.people.filter(p=>norm(p.label)===name);let hit=null;
+  for(const p of cands){if(!p.pwHash){if(!hit)hit=p;continue}if(pw&&await sha(p.pwSalt+'|'+pw)===p.pwHash){hit=p;break}}
+  if(hit&&hit.pwHash&&!pw)hit=null;
+  if(!hit){e.textContent='Name or password is wrong.';return}
+  S.me=hit.id;try{localStorage.setItem('wwb-me',S.me)}catch(x){}$('g-pw').value='';render();
+  if(!hit.pwHash)open('me',hit.id)});
 $('bd').addEventListener('mousedown',e=>{if(e.target===$('bd'))closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)closeM()});
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('wwb-lang',lang)}catch(e){}render();drawModal()}));
