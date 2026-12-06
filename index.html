@@ -317,7 +317,10 @@ function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();f
 function canGrp(g){return !!(S.db&&(S.owner||(g.by&&g.by===S.me)))}
 function groupsOf(p){return p.groups&&p.groups.length?p.groups:(S.groups[0]?[S.groups[0].id]:[])}
 function cur(){return S.groups.find(g=>g.id===(S.gid||savedG))||S.groups[0]||null}
-function isAppr(g,p){return !!(p.host||(g.by&&g.by===p.id)||S.appr[g.id+'~'+p.id]===true)}
+function strictAppr(g,p){return !!(p.host||(S.owner&&p.id===S.me)||(g.by&&g.by===p.id)||S.appr[g.id+'~'+p.id]===true)}
+function isAppr(g,p){if(strictAppr(g,p))return true;if(S.appr[g.id+'~'+p.id]===false)return false;
+  // a group nobody has been approved in yet stays open, so it can never lock everyone out
+  return !S.people.some(q=>groupsOf(q).includes(g.id)&&strictAppr(g,q))}
 function inGrp(g,p){return groupsOf(p).includes(g.id)&&isAppr(g,p)}
 function inCur(p){const g=cur();return !g||inGrp(g,p)}
 function asked(){const m=mine(),g=cur();return !!(m&&g&&groupsOf(m).includes(g.id)&&!isAppr(g,m)&&S.appr[g.id+'~'+m.id]!==false)}
