@@ -79,6 +79,9 @@ body.locked .blk,body.locked .acts{display:none}
 .av.big{width:56px;height:56px;margin:0;font-size:17px;border:0}
 .pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mini{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;flex:none}
+.pav{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;border:2px solid var(--bg);box-shadow:0 0 0 1.5px var(--c)}
+.pav.lg{width:34px;height:34px;font-size:12.5px}.pav.cjk{font-size:9.5px}.pav.lg.cjk{font-size:11px}.pav.ph-on{color:transparent}
+.av{box-shadow:0 0 0 2px var(--c)}.av.plus,.av.more{box-shadow:none}
 .av.cjk{font-size:12px;letter-spacing:-.02em}
 .av.more{background:var(--cream);color:var(--ink)}
 .av.plus{margin-left:2px;background:none;color:var(--muted);border:1.5px dashed var(--taupe);font-size:22px;font-weight:400}
@@ -333,6 +336,7 @@ function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();f
   const S2=128,c=document.createElement('canvas');c.width=c.height=S2;const k=Math.min(im.width,im.height),x=(im.width-k)/2,y=(im.height-k)/2;
   c.getContext('2d').drawImage(im,x,y,k,k,0,0,S2,S2);res(c.toDataURL('image/jpeg',.82))};im.src=fr.result};fr.readAsDataURL(file)})}
 function canGrp(g){return !!(S.db&&(S.owner||(g.by&&g.by===S.me)))}
+function avHTML(p,sz){const ini=initials(nameOf(p));return `<span class="pav${sz?' '+sz:''}${p.photo?' ph-on':''}${/[^\x00-\x7f]/.test(ini)?' cjk':''}" style="${avStyle(p)}" aria-hidden="true">${p.photo?'':esc(ini)}</span>`}
 function groupsOf(p){return p.groups&&p.groups.length?p.groups:(S.groups[0]?[S.groups[0].id]:[])}
 function cur(){return S.groups.find(g=>g.id===(S.gid||savedG))||S.groups[0]||null}
 const APPR_START=Date.UTC(2026,11,6,17,10);
@@ -379,7 +383,7 @@ function render(){renderGate();
   const locked=S.loaded&&!S.signedOut&&!member()&&!!cur();document.body.classList.toggle('locked',locked);
   $('lock').innerHTML=!locked?'':asked()?`<p>${esc(t('pendingMsg'))}</p>`:`<p>${esc(t('locked'))}</p>${plus?`<button class="btn" data-a="${pa}" data-p="${esc(S.me)}">${t('askJoin')}</button>`:''}`;
   const pend=member()&&g?pendingFor(g):[];
-  $('reqs').innerHTML=pend.length?`<h3>${t('reqH')}</h3>${pend.map(p=>`<div class="req"><span class="mini" style="${avStyle(p)}"></span><b>${esc(nameOf(p))}</b>${p.base?`<span class="base">${esc(t('home')+' '+p.base)}</span>`:''}<span class="sp"></span>
+  $('reqs').innerHTML=pend.length?`<h3>${t('reqH')}</h3>${pend.map(p=>`<div class="req">${avHTML(p)}<b>${esc(nameOf(p))}</b>${p.base?`<span class="base">${esc(t('home')+' '+p.base)}</span>`:''}<span class="sp"></span>
     <button class="btn small" data-a="approve" data-p="${esc(p.id)}">${t('approve')}</button><button class="btn small sec" data-a="decline" data-p="${esc(p.id)}">${t('decline')}</button></div>`).join('')}`:'';
   $('pen').hidden=!(S.owner&&S.db);
   $('banner').textContent=S.err?errText(S.err):S.signedOut?t('signedOut'):(S.readOnly||S.canWrite===false)&&!mine()&&S.loaded?t('viewOnly'):(!S.loaded&&S.status==='slow')?t('slow'):'';
@@ -438,7 +442,7 @@ function renderTL(){
       const x=Math.max(0,px(f)),w=tw(s.place)+(whole?36:0)+4;let side;
       if(x>=upEnd+8){side='up';upEnd=x+w}else if(x>=dnEnd+8){side='dn';dnEnd=x+w}else if(upEnd<=dnEnd){side='up';upEnd=x+w}else{side='dn';dnEnd=x+w}
       labs+=`<button class="lab ${side}" ${ds} tabindex="-1" style="left:${pc(f)}%">${esc(s.place)}${whole?`<em class="bz">${t('busy')}</em>`:''}</button>`}
-    html+=`<div class="tl-row" style="--c:${colorOf(p.id)}"><div class="tl-name"><span class="dot"></span><span>${esc(nameOf(p))}</span></div><div class="tl-track">${segs}${labs}</div></div>`}
+    html+=`<div class="tl-row" style="--c:${colorOf(p.id)}"><div class="tl-name">${avHTML(p)}<span>${esc(nameOf(p))}</span></div><div class="tl-track">${segs}${labs}</div></div>`}
   const nowIn=td>=a&&td<=b?`<div class="nowline" style="left:calc(${nw} + (100% - ${nw}) * ${((td-a+.5)/N).toFixed(4)})"><b>${t('today')}</b></div>`:'';
   $('tl').innerHTML=html+nowIn;
 }
@@ -468,7 +472,7 @@ function renderPeople(){
   const ps=ordered();
   if(!ps.length){$('ppl').innerHTML=`<div class="empty" style="grid-column:1/-1">${S.loaded?t('emptyAll'):t('loading')}</div>`;return}
   $('ppl').innerHTML=ps.map(p=>{const up=p.stops.filter(s=>s.to>=TODAY),past=p.stops.filter(s=>s.to<TODAY).reverse();
-    return `<div class="person" data-id="${esc(p.id)}" style="--c:${colorOf(p.id)}"><div class="ph">${p.photo?`<span class="mini" style="${avStyle(p)}"></span>`:'<span class="dot"></span>'}<h3>${esc(nameOf(p))}</h3>${badge(p)}
+    return `<div class="person" data-id="${esc(p.id)}" style="--c:${colorOf(p.id)}"><div class="ph">${avHTML(p,'lg')}<h3>${esc(nameOf(p))}</h3>${badge(p)}
       ${p.base?`<span class="base">· ${esc(t('home')+' '+p.base)}</span>`:''}<span class="sp"></span>
       ${canEdit(p)?`<button class="lk ipen" data-a="me" data-p="${esc(p.id)}" aria-label="${t('edit')}" title="${t('edit')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button>`:''}</div>
       ${up.length?`<ul class="stops">${up.map(s=>stopRow(p,s)).join('')}</ul>`:`<div class="nostop">${t('noPlans')}</div>`}
@@ -587,7 +591,7 @@ $('mf').addEventListener('change',async ev=>{if(ev.target.id!=='f-photo'||!modal
   try{const url=await shrink(file);keepForm(()=>{modal.photo=url})}catch(e){err('badPhoto')}});
 let gSel=null;
 function renderGList(){const box=$('g-list');if(!box)return;const ps=S.people.slice().sort((x,y)=>norm(x.label)<norm(y.label)?-1:1);
-  box.innerHTML=ps.length?ps.map(p=>`<button type="button" class="gname2${p.id===gSel?' on':''}" data-a="g-sel" data-p="${esc(p.id)}"><span class="mini" style="${avStyle(p)}"></span><span>${esc(nameOf(p))}${p.base?` <small>${esc(p.base)}</small>`:''}</span></button>`).join('')
+  box.innerHTML=ps.length?ps.map(p=>`<button type="button" class="gname2${p.id===gSel?' on':''}" data-a="g-sel" data-p="${esc(p.id)}">${avHTML(p)}<span>${esc(nameOf(p))}${p.base?` <small>${esc(p.base)}</small>`:''}</span></button>`).join('')
     :'<div class="gnone">No profiles yet. Create a new one.</div>';$('g-step').hidden=!gSel}
 $('glogin').addEventListener('submit',async ev=>{ev.preventDefault();const e=$('g-err');e.textContent='';const p=S.people.find(q=>q.id===gSel);if(!p)return;
   const last=norm($('g-last').value);
