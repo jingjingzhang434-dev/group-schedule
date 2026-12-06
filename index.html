@@ -61,6 +61,10 @@ body.locked .blk,body.locked .acts{display:none}
 .avs{display:flex;align-items:center;padding-left:10px}
 .av{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font:600 13.5px/1 "Figtree","Noto Sans SC",sans-serif;border:2.5px solid var(--bg);margin-left:-10px;display:flex;align-items:center;justify-content:center;padding:0;flex:none;text-decoration:none;transition:transform .15s;position:relative}
 .av:hover,.av:focus-visible{transform:translateY(-3px);z-index:2;outline:none}
+.av.ph-on{background-size:cover;background-position:center;color:transparent}
+.av.big{width:56px;height:56px;margin:0;font-size:17px;border:0}
+.pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mini{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;flex:none}
 .av.cjk{font-size:12px;letter-spacing:-.02em}
 .av.more{background:var(--cream);color:var(--ink)}
 .av.plus{margin-left:2px;background:none;color:var(--muted);border:1.5px dashed var(--taupe);font-size:22px;font-weight:400}
@@ -231,7 +235,7 @@ const T={en:{kick:'SHARED WHEREABOUTS',title:'Share your schedule!',tabs:['Right
  today:'Today',in:'In',until:'until',from:'from',next:'Next',home:'Based in',noPlans:'No stops shared yet.',nothing:'Nothing here yet.',
  noMeet:'No overlaps yet. When two people add the same city for overlapping dates, it will show up here.',
  emptyAll:'No one has added a schedule yet.',tent:'Tentative',conf:'Confirmed',you:'You',host:'Host',past:'Past stops',edit:'Edit',
- place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',save:'Save',cancel:'Cancel',del:'Delete',
+ place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',photoL:'Photo (optional)',addPhoto:'Upload photo',changePhoto:'Change photo',rmPhoto:'Remove',badPhoto:"Couldn't read that image. Try a JPG or PNG.",busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',save:'Save',cancel:'Cancel',del:'Delete',
  needPlace:'Add a place.',needDates:'Add both an arrival and a departure date.',badDates:'The departure date is before the arrival date.',
  meT:'About you',nameL:'Your name (shown to others)',baseL:'Home city (optional)',needName:'Add a name.',
  setT:'Page title',titleL:'Title',subL:'Short description under the title (optional)',
@@ -279,7 +283,7 @@ function winDays(){const w=$('tl').clientWidth;return w<520?14:w<760?21:42}
 function weekStart(n){const wd=(new Date(n*864e5).getUTCDay()+6)%7;return n-wd}
 S.start=weekStart(dn(TODAY));
 
-function person(d){const x=d.data()||{};return{id:d.id,groups:(Array.isArray(x.groups)?x.groups:[]).map(String),label:String(x.label||''),base:String(x.base||''),host:!!x.host,joined:+x.joined||0,
+function person(d){const x=d.data()||{};return{id:d.id,photo:okPhoto(x.photo),groups:(Array.isArray(x.groups)?x.groups:[]).map(String),label:String(x.label||''),base:String(x.base||''),host:!!x.host,joined:+x.joined||0,
   stops:(Array.isArray(x.stops)?x.stops:[]).filter(s=>s&&validD(s.from)&&validD(s.to)).map(s=>({id:String(s.id||Math.random()),place:String(s.place||''),from:s.from,to:s.to<s.from?s.from:s.to,note:String(s.note||''),tent:!!s.tent,busy:parseBusy(s.busy,s.from,s.to<s.from?s.from:s.to)})).sort((a,b)=>a.from<b.from?-1:1)}}
 function parseBusy(b,f,t){if(b===true)return[{from:f,to:t}];if(!Array.isArray(b))return[];
   return b.filter(x=>x&&validD(x.from)&&validD(x.to)).map(x=>({from:x.from<f?f:x.from,to:x.to>t?t:x.to})).filter(x=>x.from<=x.to).sort((a,c)=>a.from<c.from?-1:1)}
@@ -288,6 +292,11 @@ function freeSegs(s){let segs=[[dn(s.from),dn(s.to)]];for(const b of s.busy||[])
 function isWhole(s){return s.busy&&s.busy.length>0&&freeSegs(s).length===0}
 function busyTxt(s){return s.busy.map(b=>range(b.from,b.to)).join(', ')}
 function brow(f,t){return `<div class="brow"><input type="date" class="bf" value="${esc(f)}" aria-label="Busy from"><span>–</span><input type="date" class="bt" value="${esc(t)}" aria-label="Busy until"><button type="button" class="lk rmb" data-a="rmbusy" aria-label="Remove">×</button></div>`}
+function okPhoto(v){return typeof v==='string'&&v.length<120000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:''}
+function avStyle(p){return `--c:${colorOf(p.id)}${p.photo?`;background-image:url('${p.photo}')`:''}`}
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  const S2=128,c=document.createElement('canvas');c.width=c.height=S2;const k=Math.min(im.width,im.height),x=(im.width-k)/2,y=(im.height-k)/2;
+  c.getContext('2d').drawImage(im,x,y,k,k,0,0,S2,S2);res(c.toDataURL('image/jpeg',.82))};im.src=fr.result};fr.readAsDataURL(file)})}
 function groupsOf(p){return p.groups&&p.groups.length?p.groups:(S.groups[0]?[S.groups[0].id]:[])}
 function cur(){return S.groups.find(g=>g.id===(S.gid||savedG))||S.groups[0]||null}
 function inCur(p){const g=cur();return !g||groupsOf(p).includes(g.id)}
@@ -309,7 +318,7 @@ function render(){
   $('subtitle').textContent=S.meta.sub||'';
   const ps=ordered(),shown=ps.slice(0,8),more=ps.length-shown.length,plus=canJoin()||(mine()&&canEdit(mine()));
   const pa=canJoin()?'join':member()?'add':'joingrp';
-  $('meta').innerHTML=`<div class="avs">${shown.map(p=>`<button class="av${/[^\x00-\x7f]/.test(initials(nameOf(p)))?' cjk':''}" style="--c:${colorOf(p.id)}" data-a="${p.id===S.me&&canEdit(p)?'me':'goto'}" data-p="${esc(p.id)}" title="${esc(nameOf(p))}" aria-label="${esc(nameOf(p))}">${esc(initials(nameOf(p)))}</button>`).join('')}
+  $('meta').innerHTML=`<div class="avs">${shown.map(p=>`<button class="av${/[^\x00-\x7f]/.test(initials(nameOf(p)))?' cjk':''}${p.photo?' ph-on':''}" style="${avStyle(p)}" data-a="${p.id===S.me&&canEdit(p)?'me':'goto'}" data-p="${esc(p.id)}" title="${esc(nameOf(p))}" aria-label="${esc(nameOf(p))}">${p.photo?'':esc(initials(nameOf(p)))}</button>`).join('')}
    ${more>0?`<a class="av more" href="#people">+${more}</a>`:''}</div>
    ${plus?`<button class="av plus" data-a="${pa}" data-p="${esc(S.me)}" title="${esc(pa==='add'?t('addStop'):t('joinGrp'))}" aria-label="${esc(pa==='add'?t('addStop'):t('joinGrp'))}">+</button>`:''}`;
   const locked=S.loaded&&!S.signedOut&&!member()&&!!cur();document.body.classList.toggle('locked',locked);
@@ -385,7 +394,7 @@ function renderPeople(){
   const ps=ordered();
   if(!ps.length){$('ppl').innerHTML=`<div class="empty" style="grid-column:1/-1">${S.loaded?t('emptyAll'):t('loading')}</div>`;return}
   $('ppl').innerHTML=ps.map(p=>{const up=p.stops.filter(s=>s.to>=TODAY),past=p.stops.filter(s=>s.to<TODAY).reverse();
-    return `<div class="person" data-id="${esc(p.id)}" style="--c:${colorOf(p.id)}"><div class="ph"><span class="dot"></span><h3>${esc(nameOf(p))}</h3>${badge(p)}
+    return `<div class="person" data-id="${esc(p.id)}" style="--c:${colorOf(p.id)}"><div class="ph">${p.photo?`<span class="mini" style="${avStyle(p)}"></span>`:'<span class="dot"></span>'}<h3>${esc(nameOf(p))}</h3>${badge(p)}
       ${p.base?`<span class="base">· ${esc(t('home')+' '+p.base)}</span>`:''}<span class="sp"></span>
       ${canEdit(p)?`<button class="lk ipen" data-a="me" data-p="${esc(p.id)}" aria-label="${t('edit')}" title="${t('edit')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button>`:''}</div>
       ${up.length?`<ul class="stops">${up.map(s=>stopRow(p,s)).join('')}</ul>`:`<div class="nostop">${t('noPlans')}</div>`}
@@ -414,9 +423,11 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
      <div class="err" id="f-err"></div>
      <div class="foot">${s?`<button type="button" class="btn danger" data-a="delstop">${m.armed?t('confirmDel'):t('del')}</button>`:''}<span class="sp"></span>
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${t('save')}</button></div>`}
-  else if(m.kind==='me'||m.kind==='join'){const p=S.people.find(q=>q.id===m.pid)||{label:S.names[S.me]||'',base:''};
+  else if(m.kind==='me'||m.kind==='join'){const p=S.people.find(q=>q.id===m.pid)||{label:S.names[S.me]||'',base:''};if(m.photo===undefined)m.photo=p.photo||'';
     const others=m.kind==='join'?S.people.filter(q=>q.id!==S.me):[];
-    f.innerHTML=`<h3>${t('meT')}</h3>${others.length?`<div class="field"><label>${t('claim')}</label><div class="groups" style="margin:0">${others.map(q=>`<button type="button" class="gchip" style="padding:0 12px" data-a="claim" data-p="${esc(q.id)}">${esc(nameOf(q))}</button>`).join('')}</div></div>`:''}<div class="field"><label for="f-name">${t('nameL')}</label><input id="f-name" maxlength="40" value="${esc(p.label||'')}"></div>
+    f.innerHTML=`<h3>${t('meT')}</h3>${others.length?`<div class="field"><label>${t('claim')}</label><div class="groups" style="margin:0">${others.map(q=>`<button type="button" class="gchip" style="padding:0 12px" data-a="claim" data-p="${esc(q.id)}">${esc(nameOf(q))}</button>`).join('')}</div></div>`:''}<div class="field"><label>${t('photoL')}</label><div class="pick"><span class="av big${m.photo?' ph-on':''}" id="f-prev" style="--c:${colorOf(p.id||S.me)}${m.photo?`;background-image:url('${m.photo}')`:''}">${m.photo?'':esc(initials(p.label||'?'))}</span>
+       <label class="qchip" style="margin:0;cursor:pointer">${m.photo?t('changePhoto'):t('addPhoto')}<input type="file" accept="image/*" id="f-photo" hidden></label>${m.photo?`<button type="button" class="lk" data-a="rmphoto">${t('rmPhoto')}</button>`:''}</div></div>
+     <div class="field"><label for="f-name">${t('nameL')}</label><input id="f-name" maxlength="40" value="${esc(p.label||'')}"></div>
      <div class="field"><label for="f-base">${t('baseL')}</label><input id="f-base" maxlength="60" value="${esc(p.base||'')}"></div>
      ${S.groups.length?`<div class="field"><label>${t('grpL')}</label><div class="chk-list">${S.groups.map(x=>{const on=p.id?groupsOf(p).includes(x.id):(cur()&&cur().id===x.id);return `<label class="chk"><input type="checkbox" class="f-grp" value="${esc(x.id)}" ${on?'checked':''}>${esc(x.name)}</label>`}).join('')}</div></div>`:''}<div class="err" id="f-err"></div>
      <div class="foot">${m.kind==='me'?`<button type="button" class="btn danger" data-a="delme">${m.armed?t('confirmDel'):t('delMe')}</button>`:''}<span class="sp"></span>
@@ -435,7 +446,7 @@ const chains={};
 function write(path,fn){const run=()=>fn(S.db.doc(path));S.status='saving';render();
   chains[path]=(chains[path]||Promise.resolve()).then(run).then(()=>{S.status='saved';render()},e=>{
     S.err=String((e&&(e.code||e.message))||'unknown');console.error(e);S.status='failed';render()});return chains[path]}
-function bodyOf(p,patch){return{groups:p.groups||[],label:p.label,base:p.base,host:p.host,joined:p.joined||Date.now(),stops:p.stops.map(s=>({id:s.id,place:s.place,from:s.from,to:s.to,note:s.note,tent:s.tent,busy:s.busy})),updated:Date.now(),...patch}}
+function bodyOf(p,patch){return{photo:p.photo||'',groups:p.groups||[],label:p.label,base:p.base,host:p.host,joined:p.joined||Date.now(),stops:p.stops.map(s=>({id:s.id,place:s.place,from:s.from,to:s.to,note:s.note,tent:s.tent,busy:s.busy})),updated:Date.now(),...patch}}
 
 $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)return;
   if(m.kind==='add'||m.kind==='stop'){const p=S.people.find(q=>q.id===m.pid);if(!p)return closeM();
@@ -449,8 +460,8 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
   else if(m.kind==='me'||m.kind==='join'){const label=$('f-name').value.trim(),base=$('f-base').value.trim();if(!label)return err('needName');
     const groups=[...document.querySelectorAll('.f-grp:checked')].map(x=>x.value);if(S.groups.length&&!groups.length)return err('needGrp');
     const p=S.people.find(q=>q.id===m.pid)||{id:S.me,stops:[],host:S.owner,joined:Date.now()};
-    write('plans/'+p.id,r=>r.set(bodyOf(p,{label,base,groups,host:p.id===S.me?S.owner:p.host})));
-    if(m.kind==='join'){S.people.push({...p,label,base,groups});if(groups.length)S.gid=groups.includes((cur()||{}).id)?cur().id:groups[0];open('add',S.me)}else closeM()}
+    const photo=m.photo||'';write('plans/'+p.id,r=>r.set(bodyOf(p,{label,base,groups,photo,host:p.id===S.me?S.owner:p.host})));
+    if(m.kind==='join'){S.people.push({...p,label,base,groups,photo});if(groups.length)S.gid=groups.includes((cur()||{}).id)?cur().id:groups[0];open('add',S.me)}else closeM()}
   else if(m.kind==='settings'){const title=$('f-title').value.trim(),sub=$('f-sub').value.trim();write('meta/info',r=>r.set({title,sub}));closeM()}
   else if(m.kind==='editgrp'||m.kind==='newgrp'){const name=$('f-gname').value.trim();if(!name)return err('needName');
     if(m.kind==='newgrp'){const id='g'+Date.now().toString(36);write('groups/'+id,r=>r.set({name,created:Date.now()}));setG(id)}
@@ -458,6 +469,7 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
 });
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeM();
+  if(a==='rmphoto'){keepForm(()=>{modal.photo=''});return}
   if(a==='addbusy'){$('f-busy').insertAdjacentHTML('beforeend',brow($('f-from').value,$('f-to').value));return}
   if(a==='wholebusy'){$('f-busy').innerHTML=brow($('f-from').value,$('f-to').value);return}
   if(a==='rmbusy'){b.closest('.brow').remove();return}
@@ -479,6 +491,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
     if(a==='delstop')write('plans/'+p.id,r=>r.set(bodyOf(p,{stops:p.stops.filter(x=>x.id!==modal.sid)})));
     else write('plans/'+p.id,r=>r.delete());closeM()}
 });
+function keepForm(fn){const v={n:$('f-name')&&$('f-name').value,b:$('f-base')&&$('f-base').value,g:[...document.querySelectorAll('.f-grp')].map(x=>x.checked)};fn();drawModal();
+  if($('f-name'))$('f-name').value=v.n;if($('f-base'))$('f-base').value=v.b;document.querySelectorAll('.f-grp').forEach((x,i)=>{if(i in v.g)x.checked=v.g[i]})}
+$('mf').addEventListener('change',async ev=>{if(ev.target.id!=='f-photo'||!modal)return;const file=ev.target.files&&ev.target.files[0];if(!file)return;
+  try{const url=await shrink(file);keepForm(()=>{modal.photo=url})}catch(e){err('badPhoto')}});
 $('bd').addEventListener('mousedown',e=>{if(e.target===$('bd'))closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)closeM()});
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('wwb-lang',lang)}catch(e){}render();drawModal()}));
