@@ -301,7 +301,7 @@ function render(){
   const locked=S.loaded&&!S.signedOut&&!member()&&!!cur();document.body.classList.toggle('locked',locked);
   $('lock').innerHTML=locked?`<p>${esc(t('locked'))}</p>${plus?`<button class="btn" data-a="${pa}" data-p="${esc(S.me)}">${t('joinGrp')}</button>`:''}`:'';
   $('pen').hidden=!(S.owner&&S.db);
-  $('banner').textContent=S.signedOut?t('signedOut'):(S.readOnly||S.canWrite===false)&&!mine()&&S.loaded?t('viewOnly'):(!S.loaded&&S.status==='slow')?t('slow'):'';
+  $('banner').textContent=S.err?errText(S.err):S.signedOut?t('signedOut'):(S.readOnly||S.canWrite===false)&&!mine()&&S.loaded?t('viewOnly'):(!S.loaded&&S.status==='slow')?t('slow'):'';
   $('sync').textContent=S.status==='saving'?t('saving'):S.status==='saved'?t('saved'):S.status==='failed'?t('failed'):(!S.loaded&&!S.signedOut?t('loading'):'');
   $('h-tl').textContent=t('hTl');
   $('h-meet').textContent=t('hMeet');$('h-ppl').textContent=t('hPpl');
@@ -310,6 +310,11 @@ function render(){
 function initials(n){n=String(n).trim();if(!n)return '?';
   if(/[\u3400-\u9fff\uac00-\ud7af\u3040-\u30ff]/.test(n)){const c=[...n.replace(/\s+/g,'')];return c.length>=3?c.slice(-2).join(''):c.join('')}
   const w=n.split(/\s+/).filter(Boolean);return ((w[0][0]||'')+(w.length>1?w[w.length-1][0]:'')).toUpperCase()}
+function errText(c){
+  if(/permission/i.test(c))return "Couldn't save: the database refused it (permission-denied). In Firebase → Firestore Database → Rules, allow reads and writes. ("+c+")";
+  if(/not-found|NOT_FOUND|does not exist/i.test(c))return "Couldn't save: no Firestore database yet. In Firebase, open Firestore Database and click Create database. ("+c+")";
+  if(/unavailable|offline/i.test(c))return "Can't reach the database right now. Check your connection and reload. ("+c+")";
+  return "Couldn't save. ("+c+")"}
 function badge(p){return p.id===S.me?`<span class="tag you">${t('you')}</span>`:p.host?`<span class="tag">${t('host')}</span>`:''}
 function renderNow(){
   const ps=ordered();
@@ -411,7 +416,7 @@ const err=k=>{const e=$('f-err');if(e)e.textContent=t(k)};
 const chains={};
 function write(path,fn){const run=()=>fn(S.db.doc(path));S.status='saving';render();
   chains[path]=(chains[path]||Promise.resolve()).then(run).then(()=>{S.status='saved';render()},e=>{
-    if(e&&e.code==='invalid_argument'){S.readOnly=true}S.status='failed';render()});return chains[path]}
+    S.err=String((e&&(e.code||e.message))||'unknown');console.error(e);S.status='failed';render()});return chains[path]}
 function bodyOf(p,patch){return{groups:p.groups||[],label:p.label,base:p.base,host:p.host,joined:p.joined||Date.now(),stops:p.stops.map(s=>({id:s.id,place:s.place,from:s.from,to:s.to,note:s.note,tent:s.tent})),updated:Date.now(),...patch}}
 
 $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)return;
@@ -482,7 +487,7 @@ else{
     if(!snap.metadata.fromCache){S.loaded=true;clearTimeout(timer);if(S.status==='slow')S.status='';
       if(!seeded&&!snap.docs.length&&SEED){seeded=true;for(const [p,b] of Object.entries(SEED))setDoc(doc(fs,p),b).catch(()=>{})}}
     render();
-  },e=>{S.loaded=true;clearTimeout(timer);S.status='failed';render()});
+  },e=>{S.loaded=true;clearTimeout(timer);S.err=String((e&&(e.code||e.message))||'unknown');console.error(e);S.status='failed';render()});
   db.collection('groups').onSnapshot(sn=>{S.groups=sn.docs.filter(d=>d.exists).map(d=>({id:d.id,name:String(d.data().name||''),created:+d.data().created||0})).sort((x,y)=>x.created-y.created);render()},()=>{});
   db.doc('meta/info').onSnapshot(d=>{S.meta=d.exists?{title:String(d.data().title||''),sub:String(d.data().sub||'')}:{};render()},()=>{});
 }
