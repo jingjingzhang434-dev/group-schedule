@@ -50,7 +50,7 @@ nav.jump{position:sticky;top:0;z-index:20;background:var(--cream);border-block:1
 
 <style>
 .intro-panel{padding:32px 0 24px}
-.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.right{display:flex;align-items:center;gap:12px}.sync{font-size:12px;color:var(--muted)}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.head .tline{min-width:0}.right{flex:none}.right{display:flex;align-items:center;gap:12px}.sync{font-size:12px;color:var(--muted)}
 .tline{display:flex;align-items:center;gap:6px}.pen{background:none;border:0;color:var(--muted);opacity:.6;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.pen:hover,.pen:focus-visible{opacity:1;background:var(--cream)}.pen[hidden]{display:none}
 .groups{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 26px}.groups:empty{display:none}
 .gchip{border:1px solid var(--taupe);background:var(--bg);border-radius:999px;padding:0 4px 0 0;font-size:13px;min-height:34px;display:inline-flex;gap:6px;align-items:center}
@@ -60,6 +60,7 @@ nav.jump{position:sticky;top:0;z-index:20;background:var(--cream);border-block:1
 .gchip .n{font-size:11px;color:var(--muted)}.gchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.gchip.on .n{color:inherit;opacity:.7}
 .gchip.add{border-style:dashed;color:var(--muted);font-size:17px;padding:0 12px;min-height:34px}.gchip:hover{border-color:var(--ink)}
 .lock:empty,.reqs:empty{display:none}
+.mebtn{background:none;border:0;padding:0;border-radius:50%;display:flex}.mebtn:hover .pav,.mebtn:focus-visible .pav{transform:scale(1.06)}.mebtn .pav{transition:transform .15s}
 .copyrow{display:flex;gap:8px}.copyrow input{flex:1;padding:9px 10px;border:1px solid var(--taupe);border-radius:999px;background:var(--cream);font-size:14px;min-width:0}
 .gate{padding:40px 18px 80px;display:flex;justify-content:center}.gate[hidden]{display:none}body.gated .wrap,body.gated .acts,body.gated .groups{display:none}
 .gcard{width:100%;max-width:460px;padding:8px 0}
@@ -108,7 +109,7 @@ body.locked .blk,body.locked .acts{display:none}
 </style>
 <section class="intro-panel" id="now"><div class="inner">
   <div class="head"><div class="tline"><h1 id="title">Share your schedule!</h1><button class="pen" id="pen" data-a="settings" hidden aria-label="Edit" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button></div>
-    <div class="right"><span class="sync" id="sync"></span><button class="todaylk" id="logout" data-a="logout" hidden>Switch profile</button></div></div>
+    <div class="right"><span class="sync" id="sync"></span><button class="todaylk" id="logout" data-a="logout" hidden style="display:none">Switch profile</button><span id="meav"></span></div></div>
   <p class="sub" id="subtitle"></p>
   <div class="groups" id="groups"></div>
   <div class="acts" id="meta"></div>
@@ -391,7 +392,7 @@ function gateResults(){return;const q=norm($('g-name').value);const box=$('g-res
   box.innerHTML=hits.length?hits.map(p=>`<button class="gres" data-a="g-pick" data-p="${esc(p.id)}"><span class="mini" style="${avStyle(p)}"></span><span><b>${esc(nameOf(p))}</b>${p.base?`<br><span class="base">${esc(t('home')+' '+p.base)}</span>`:''}</span></button>`).join('')
     :`<div class="gnone">No profile with that name. <button class="lk" data-a="g-new">Create a new profile</button></div>`}
 let hostFixed=false,pwAsked=false;
-function render(){renderGate();{const bt=$('boot');if(bt&&S.loaded&&!bt.dataset.off){bt.dataset.off='1';bt.style.opacity='0';setTimeout(()=>bt.remove(),260)}}if(S.drawShare)S.drawShare();
+function render(){renderGate();{const me=mine();$('meav').innerHTML=me&&!S.shareId?`<button class="mebtn" data-a="profile" title="${esc(t('myProfile'))}" aria-label="${esc(t('myProfile'))}">${avHTML(me,'lg')}</button>`:''}{const bt=$('boot');if(bt&&S.loaded&&!bt.dataset.off){bt.dataset.off='1';bt.style.opacity='0';setTimeout(()=>bt.remove(),260)}}if(S.drawShare)S.drawShare();
   {const me=mine();if(me&&!me.lnHash&&S.loaded&&!pwAsked&&!modal){pwAsked=true;setTimeout(()=>{if(!modal)open('me',me.id)},400)}}
   {const me=mine();if(S.owner&&me&&!me.host&&!hostFixed&&S.loaded){hostFixed=true;me.host=true;write('plans/'+me.id,r=>r.set(bodyOf(me,{host:true})))}}
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
@@ -542,7 +543,7 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
      <div class="foot">${m.kind==='me'?`<button type="button" class="btn danger" data-a="delme">${m.armed?t('confirmDel'):t('delMe')}</button>`:''}<span class="sp"></span>
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${m.kind==='join'?t('save')+' →':t('save')}</button></div>`}
   else if(m.kind==='profile'){const p=mine();if(!p)return closeM();
-    f.innerHTML=`${profileHTML(p)}<div class="pf-acts"><button type="button" class="btn" data-a="mkshare">${t('share')}</button><button type="button" class="btn sec" data-a="me" data-p="${esc(p.id)}">${t('editP')}</button><span class="sp" style="flex:1"></span><button type="button" class="btn sec" data-a="close">${t('close')}</button></div>
+    f.innerHTML=`${profileHTML(p)}<div class="pf-acts"><button type="button" class="btn" data-a="mkshare">${t('share')}</button><button type="button" class="btn sec" data-a="me" data-p="${esc(p.id)}">${t('editP')}</button><span class="sp" style="flex:1"></span><button type="button" class="btn sec" data-a="close">${t('close')}</button></div><div style="margin-top:10px"><button type="button" class="lk" data-a="logout">Switch profile / log out</button></div>
      ${m.share?`<div class="sharebox"><div class="k">LINK</div><div class="copyrow"><input id="f-link" readonly value="${esc(m.share.link)}"><button type="button" class="btn" data-a="copylink" style="border-radius:999px">Copy</button></div>
        <div class="k">ONE-TIME CODE</div><div class="code">${esc(m.share.code)}</div>
        <div class="hint2" id="f-exp"></div><div class="err" id="f-err"></div></div>`:''}`}
@@ -615,7 +616,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='g-sel'){gSel=b.dataset.p;$('g-err').textContent='';renderGList();$('g-last').focus();return}
   if(a==='g-pick'){S.me=b.dataset.p;try{localStorage.setItem('wwb-me',S.me)}catch(e){}return render()}
   if(a==='g-new'){S.fresh=true;S.me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('wwb-me',S.me)}catch(e){}render();return open('join',S.me)}
-  if(a==='logout'){S.me=null;try{localStorage.removeItem('wwb-me')}catch(e){}$('glogin').hidden=true;gSel=null;$('g-last').value='';$('g-err').textContent='';document.querySelectorAll('.gopt').forEach(x=>x.classList.remove('on'));return render()}
+  if(a==='logout'){if(modal)closeM();S.me=null;try{localStorage.removeItem('wwb-me')}catch(e){}$('glogin').hidden=true;gSel=null;$('g-last').value='';$('g-err').textContent='';document.querySelectorAll('.gopt').forEach(x=>x.classList.remove('on'));return render()}
   if(a==='claim'){S.me=null;S.fresh=false;try{localStorage.removeItem('wwb-me')}catch(e){}closeM();gSel=b.dataset.p;$('glogin').hidden=false;
     document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',x.dataset.a==='g-login'));render();renderGList();$('g-err').textContent='';setTimeout(()=>$('g-last').focus(),50);return}
   if(a==='goto'){const el=document.querySelector(`.person[data-id="${CSS.escape(b.dataset.p)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}return}
