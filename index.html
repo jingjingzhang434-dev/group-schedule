@@ -61,6 +61,8 @@ nav.jump{position:sticky;top:0;z-index:20;background:var(--cream);border-block:1
 .gopts{display:grid;gap:10px}.gopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--bg);border:1.5px solid var(--ink);border-radius:14px;padding:14px 16px}
 .gopt b{font-size:15px}.gopt span{font-size:12.5px;color:var(--muted)}.gopt:hover,.gopt.on{background:var(--cream)}
 .glogin{margin-top:16px}.glogin[hidden]{display:none}
+.glist{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.gname2{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--bg);border-radius:999px;padding:4px 14px 4px 4px;min-height:40px;font-size:14px}
+.gname2.on{background:var(--ink);color:var(--bg)}.gname2 .mini{width:28px;height:28px}.gname2 small{color:var(--muted);font-size:11.5px}.gname2.on small{color:inherit;opacity:.7}#g-step[hidden]{display:none}
 .gres{display:flex;align-items:center;gap:10px;width:100%;background:var(--cream);border:0;border-radius:12px;padding:10px 12px;margin-top:6px;text-align:left}.gres:hover{outline:1.5px solid var(--ink)}
 .gres .base{font-size:12px;color:var(--muted)}.gnone{font-size:13px;color:var(--muted);margin-top:8px}
 
@@ -122,9 +124,9 @@ body.locked .blk,body.locked .acts{display:none}
 <div class="gate" id="gate" hidden><div class="gcard">
   <h2 style="margin-bottom:18px">Welcome!</h2>
   <div class="gopts"><button class="gopt" data-a="g-login"><b>Log in</b><span>I already have a profile</span></button><button class="gopt" data-a="g-new"><b>Create a new profile</b><span>I'm new here</span></button></div>
-  <form class="glogin" id="glogin" hidden novalidate><div class="field"><label for="g-name">Your name</label><input id="g-name" maxlength="40" autocomplete="username" placeholder="Your name"></div>
-    <div class="field"><label for="g-pw">Password</label><input id="g-pw" type="password" maxlength="64" autocomplete="current-password"></div>
-    <div class="err" id="g-err"></div><button class="btn" type="submit" style="border-radius:999px;width:100%">Log in</button></form>
+  <form class="glogin" id="glogin" hidden novalidate><div class="field" style="margin-bottom:4px"><label>Tap your first name</label></div><div class="glist" id="g-list"></div>
+    <div id="g-step" hidden><div class="field"><label for="g-last">Your last name</label><input id="g-last" maxlength="40" autocomplete="family-name" autocapitalize="words"></div>
+    <div class="err" id="g-err"></div><button class="btn" type="submit" style="border-radius:999px;width:100%">Log in</button></div></form>
 </div></div>
 <main class="wrap">
 <div class="lock" id="lock"></div>
@@ -263,7 +265,7 @@ const T={en:{kick:'SHARED WHEREABOUTS',title:'Share your schedule!',tabs:['Right
  emptyAll:'No one has added a schedule yet.',tent:'Tentative',conf:'Confirmed',you:'You',host:'Host',past:'Past stops',edit:'Edit',
  place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',needPw:'Choose a password.',shortPw:'Use at least 4 characters.',pwMismatch:'The two passwords don\'t match.',photoL:'Photo (optional)',addPhoto:'Upload photo',changePhoto:'Change photo',rmPhoto:'Remove',badPhoto:"Couldn't read that image. Try a JPG or PNG.",busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',badBusyT:'The end time must be after the start time.',busyHint:'Times are optional. Leave them empty to mark whole days.',save:'Save',cancel:'Cancel',del:'Delete',
  needPlace:'Add a place.',needDates:'Add both an arrival and a departure date.',badDates:'The departure date is before the arrival date.',
- meT:'About you',nameL:'Your name (shown to others)',baseL:'Home city (optional)',needName:'Add a name.',
+ meT:'About you',nameL:'First name (shown to others)',needLast:'Add your last name. You\'ll use it to log in.',dupName:'Someone with this first name is already here. If that\'s you, go back and log in instead.',baseL:'Home city (optional)',needName:'Add a name.',
  setT:'Page title',titleL:'Title',subL:'Short description under the title (optional)',
  newStop:'New stop',editStop:'Edit stop',stopT:'Stop',close:'Close',
  signedOut:'This page is not connected to its database yet.',claim:'Already on the list? Tap your name:',
@@ -309,7 +311,7 @@ function winDays(){const w=$('tl').clientWidth;return w<520?14:w<760?21:42}
 function weekStart(n){const wd=(new Date(n*864e5).getUTCDay()+6)%7;return n-wd}
 S.start=weekStart(dn(TODAY));
 
-function person(d){const x=d.data()||{};return{id:d.id,pwHash:String(x.pwHash||''),pwSalt:String(x.pwSalt||''),photo:okPhoto(x.photo),groups:(Array.isArray(x.groups)?x.groups:[]).map(String),label:String(x.label||''),base:String(x.base||''),host:!!x.host,joined:+x.joined||0,
+function person(d){const x=d.data()||{};return{id:d.id,lnHash:String(x.lnHash||''),lnSalt:String(x.lnSalt||''),pwHash:String(x.pwHash||''),pwSalt:String(x.pwSalt||''),photo:okPhoto(x.photo),groups:(Array.isArray(x.groups)?x.groups:[]).map(String),label:String(x.label||''),base:String(x.base||''),host:!!x.host,joined:+x.joined||0,
   stops:(Array.isArray(x.stops)?x.stops:[]).filter(s=>s&&validD(s.from)&&validD(s.to)).map(s=>({id:String(s.id||Math.random()),place:String(s.place||''),from:s.from,to:s.to<s.from?s.from:s.to,note:String(s.note||''),tent:!!s.tent,busy:parseBusy(s.busy,s.from,s.to<s.from?s.from:s.to)})).sort((a,b)=>a.from<b.from?-1:1)}}
 function parseBusy(b,f,t){if(b===true)return[{from:f,to:t}];if(!Array.isArray(b))return[];
   return b.filter(x=>x&&validD(x.from)&&validD(x.to)).map(x=>({from:x.from<f?f:x.from,to:x.to>t?t:x.to,ft:x.from>=f&&okT(x.ft)?x.ft:'',tt:x.to<=t&&okT(x.tt)?x.tt:''}))
@@ -352,15 +354,16 @@ function canEdit(p){return !S.readOnly&&S.db&&S.me&&(p.id===S.me||S.owner)}
 function canJoin(){return !S.readOnly&&S.db&&S.me&&S.canWrite!==false&&!mine()}
 
 async function sha(txt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function lnFields(last){const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');return{lnSalt:salt,lnHash:await sha(salt+'|'+norm(last))}}
 async function pwFields(pw){const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');return{pwSalt:salt,pwHash:await sha(salt+'|'+pw)}}
-function renderGate(){const gated=S.loaded&&!S.signedOut&&(!S.me||(!mine()&&!S.fresh));$('gate').hidden=!gated;document.body.classList.toggle('gated',gated);$('logout').hidden=!S.me||S.signedOut}
+function renderGate(){if(typeof renderGList==='function'&&!$('glogin').hidden)renderGList();const gated=S.loaded&&!S.signedOut&&(!S.me||(!mine()&&!S.fresh));$('gate').hidden=!gated;document.body.classList.toggle('gated',gated);$('logout').hidden=!S.me||S.signedOut}
 function gateResults(){return;const q=norm($('g-name').value);const box=$('g-res');if(!q){box.innerHTML='';return}
   const hits=S.people.filter(p=>norm(p.label).includes(q)).slice(0,8);
   box.innerHTML=hits.length?hits.map(p=>`<button class="gres" data-a="g-pick" data-p="${esc(p.id)}"><span class="mini" style="${avStyle(p)}"></span><span><b>${esc(nameOf(p))}</b>${p.base?`<br><span class="base">${esc(t('home')+' '+p.base)}</span>`:''}</span></button>`).join('')
     :`<div class="gnone">No profile with that name. <button class="lk" data-a="g-new">Create a new profile</button></div>`}
 let hostFixed=false,pwAsked=false;
 function render(){renderGate();
-  {const me=mine();if(me&&!me.pwHash&&S.loaded&&!pwAsked&&!modal){pwAsked=true;setTimeout(()=>{if(!modal)open('me',me.id)},400)}}
+  {const me=mine();if(me&&!me.lnHash&&S.loaded&&!pwAsked&&!modal){pwAsked=true;setTimeout(()=>{if(!modal)open('me',me.id)},400)}}
   {const me=mine();if(S.owner&&me&&!me.host&&!hostFixed&&S.loaded){hostFixed=true;me.host=true;write('plans/'+me.id,r=>r.set(bodyOf(me,{host:true})))}}
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
@@ -500,9 +503,8 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
        <label class="qchip" style="margin:0;cursor:pointer">${m.photo?t('changePhoto'):t('addPhoto')}<input type="file" accept="image/*" id="f-photo" hidden></label>${m.photo?`<button type="button" class="lk" data-a="rmphoto">${t('rmPhoto')}</button>`:''}</div></div>
      <div class="field"><label for="f-name">${t('nameL')}</label><input id="f-name" maxlength="40" value="${esc(p.label||'')}"></div>
      <div class="field"><label for="f-base">${t('baseL')}</label><input id="f-base" maxlength="60" value="${esc(p.base||'')}"></div>
-     ${m.kind==='me'&&p.id===S.me&&!p.pwHash?`<div class="banner" style="margin:0 0 12px">Please set a password to protect your profile. You'll need it to log in next time.</div>`:''}
-     ${(m.kind==='join'||p.id===S.me)?`<div class="two"><div class="field"><label for="f-pw">${m.kind==='join'||!p.pwHash?'Password':'New password (optional)'}</label><input id="f-pw" type="password" maxlength="64" autocomplete="new-password"></div>
-       <div class="field"><label for="f-pw2">Repeat password</label><input id="f-pw2" type="password" maxlength="64" autocomplete="new-password"></div></div>`:''}
+     ${m.kind==='me'&&p.id===S.me&&!p.lnHash?`<div class="banner" style="margin:0 0 12px">Please add your last name. Only your first name is shown to others; you'll use your last name to log in.</div>`:''}
+     ${(m.kind==='join'||p.id===S.me)?`<div class="field"><label for="f-last">Last name (only used to log in, never shown)</label><input id="f-last" maxlength="40" autocomplete="family-name" placeholder="${p.lnHash?'Leave empty to keep it':''}"></div>`:''}
      ${S.groups.length?`<div class="field"><label>${t('grpL')}</label><div class="chk-list">${S.groups.map(x=>{const on=p.id?groupsOf(p).includes(x.id):(cur()&&cur().id===x.id);return `<label class="chk"><input type="checkbox" class="f-grp" value="${esc(x.id)}" ${on?'checked':''}>${esc(x.name)}</label>`}).join('')}</div></div>`:''}<div class="err" id="f-err"></div>
      <div class="foot">${m.kind==='me'?`<button type="button" class="btn danger" data-a="delme">${m.armed?t('confirmDel'):t('delMe')}</button>`:''}<span class="sp"></span>
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${m.kind==='join'?t('save')+' →':t('save')}</button></div>`}
@@ -520,7 +522,7 @@ const chains={};
 function write(path,fn){const run=()=>fn(S.db.doc(path));S.status='saving';render();
   chains[path]=(chains[path]||Promise.resolve()).then(run).then(()=>{S.status='saved';render()},e=>{
     S.err=String((e&&(e.code||e.message))||'unknown');console.error(e);S.status='failed';render()});return chains[path]}
-function bodyOf(p,patch){return{pwHash:p.pwHash||'',pwSalt:p.pwSalt||'',photo:p.photo||'',groups:p.groups||[],label:p.label,base:p.base,host:p.host,joined:p.joined||Date.now(),stops:p.stops.map(s=>({id:s.id,place:s.place,from:s.from,to:s.to,note:s.note,tent:s.tent,busy:s.busy})),updated:Date.now(),...patch}}
+function bodyOf(p,patch){return{lnHash:p.lnHash||'',lnSalt:p.lnSalt||'',pwHash:p.pwHash||'',pwSalt:p.pwSalt||'',photo:p.photo||'',groups:p.groups||[],label:p.label,base:p.base,host:p.host,joined:p.joined||Date.now(),stops:p.stops.map(s=>({id:s.id,place:s.place,from:s.from,to:s.to,note:s.note,tent:s.tent,busy:s.busy})),updated:Date.now(),...patch}}
 
 $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)return;
   if(m.kind==='add'||m.kind==='stop'){const p=S.people.find(q=>q.id===m.pid);if(!p)return closeM();
@@ -535,10 +537,11 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
   else if(m.kind==='me'||m.kind==='join'){const label=$('f-name').value.trim(),base=$('f-base').value.trim();if(!label)return err('needName');
     const groups=[...document.querySelectorAll('.f-grp:checked')].map(x=>x.value);if(S.groups.length&&!groups.length)return err('needGrp');
     const p=S.people.find(q=>q.id===m.pid)||{id:S.me,stops:[],host:S.owner,joined:Date.now()};
-    const pw=$('f-pw')?$('f-pw').value:'',pw2=$('f-pw2')?$('f-pw2').value:'';const needPw=$('f-pw')&&(m.kind==='join'||!p.pwHash);
-    if(needPw&&!pw)return err('needPw');if(pw&&pw.length<4)return err('shortPw');if(pw!==pw2)return err('pwMismatch');
+    const last=$('f-last')?$('f-last').value.trim():'';const needLn=$('f-last')&&(m.kind==='join'||!p.lnHash);
+    if(needLn&&!last)return err('needLast');
+    if(m.kind==='join'&&S.people.some(q=>q.id!==p.id&&norm(q.label)===norm(label)&&!q.lnHash))return err('dupName');
     const photo=m.photo||'',kind=m.kind;
-    (async()=>{const extra=pw?await pwFields(pw):{};Object.assign(p,extra);
+    (async()=>{const extra=last?await lnFields(last):{};Object.assign(p,extra);
       write('plans/'+p.id,r=>r.set(bodyOf(p,{label,base,groups,photo,host:p.id===S.me?S.owner:p.host})));
       if(kind==='join'){S.fresh=false;S.people.push({...p,label,base,groups,photo});if(groups.length)S.gid=groups.includes((cur()||{}).id)?cur().id:groups[0];open('add',S.me)}else closeM()})()}
   else if(m.kind==='settings'){const title=$('f-title').value.trim(),sub=$('f-sub').value.trim();write('meta/info',r=>r.set({title,sub}));closeM()}
@@ -559,10 +562,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='add')return open('add',b.dataset.p);
   if(a==='stop')return open('stop',b.dataset.p,b.dataset.s);
   if(a==='me')return open('me',b.dataset.p);
-  if(a==='g-login'){$('glogin').hidden=false;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',x===b));$('g-name').focus();return}
+  if(a==='g-login'){$('glogin').hidden=false;document.querySelectorAll('.gopt').forEach(x=>x.classList.toggle('on',x===b));renderGList();return}
+  if(a==='g-sel'){gSel=b.dataset.p;$('g-err').textContent='';renderGList();$('g-last').focus();return}
   if(a==='g-pick'){S.me=b.dataset.p;try{localStorage.setItem('wwb-me',S.me)}catch(e){}return render()}
   if(a==='g-new'){S.fresh=true;S.me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('wwb-me',S.me)}catch(e){}render();return open('join',S.me)}
-  if(a==='logout'){S.me=null;try{localStorage.removeItem('wwb-me')}catch(e){}$('glogin').hidden=true;$('g-name').value='';$('g-pw').value='';$('g-err').textContent='';document.querySelectorAll('.gopt').forEach(x=>x.classList.remove('on'));return render()}
+  if(a==='logout'){S.me=null;try{localStorage.removeItem('wwb-me')}catch(e){}$('glogin').hidden=true;gSel=null;$('g-last').value='';$('g-err').textContent='';document.querySelectorAll('.gopt').forEach(x=>x.classList.remove('on'));return render()}
   if(a==='claim'){S.me=b.dataset.p;try{localStorage.setItem('wwb-me',S.me)}catch(e){}closeM();return render()}
   if(a==='goto'){const el=document.querySelector(`.person[data-id="${CSS.escape(b.dataset.p)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}return}
   if(a==='editgrp'){open('editgrp');modal.gid=b.dataset.g;return drawModal()}
@@ -580,14 +584,15 @@ function keepForm(fn){const v={n:$('f-name')&&$('f-name').value,b:$('f-base')&&$
   if($('f-name'))$('f-name').value=v.n;if($('f-base'))$('f-base').value=v.b;document.querySelectorAll('.f-grp').forEach((x,i)=>{if(i in v.g)x.checked=v.g[i]})}
 $('mf').addEventListener('change',async ev=>{if(ev.target.id!=='f-photo'||!modal)return;const file=ev.target.files&&ev.target.files[0];if(!file)return;
   try{const url=await shrink(file);keepForm(()=>{modal.photo=url})}catch(e){err('badPhoto')}});
-$('glogin').addEventListener('submit',async ev=>{ev.preventDefault();const name=norm($('g-name').value),pw=$('g-pw').value;const e=$('g-err');e.textContent='';
-  if(!name){e.textContent='Type your name.';return}
-  const cands=S.people.filter(p=>norm(p.label)===name);let hit=null;
-  for(const p of cands){if(!p.pwHash){if(!hit)hit=p;continue}if(pw&&await sha(p.pwSalt+'|'+pw)===p.pwHash){hit=p;break}}
-  if(hit&&hit.pwHash&&!pw)hit=null;
-  if(!hit){e.textContent='Name or password is wrong.';return}
-  S.me=hit.id;try{localStorage.setItem('wwb-me',S.me)}catch(x){}$('g-pw').value='';render();
-  if(!hit.pwHash)open('me',hit.id)});
+let gSel=null;
+function renderGList(){const box=$('g-list');if(!box)return;const ps=S.people.slice().sort((x,y)=>norm(x.label)<norm(y.label)?-1:1);
+  box.innerHTML=ps.length?ps.map(p=>`<button type="button" class="gname2${p.id===gSel?' on':''}" data-a="g-sel" data-p="${esc(p.id)}"><span class="mini" style="${avStyle(p)}"></span><span>${esc(nameOf(p))}${p.base?` <small>${esc(p.base)}</small>`:''}</span></button>`).join('')
+    :'<div class="gnone">No profiles yet. Create a new one.</div>';$('g-step').hidden=!gSel}
+$('glogin').addEventListener('submit',async ev=>{ev.preventDefault();const e=$('g-err');e.textContent='';const p=S.people.find(q=>q.id===gSel);if(!p)return;
+  const last=norm($('g-last').value);
+  if(p.lnHash){if(!last){e.textContent='Type your last name.';return}if(await sha(p.lnSalt+'|'+last)!==p.lnHash){e.textContent="That last name doesn't match.";return}}
+  S.me=p.id;try{localStorage.setItem('wwb-me',S.me)}catch(x){}$('g-last').value='';gSel=null;render();
+  if(!p.lnHash)open('me',p.id)});
 $('bd').addEventListener('mousedown',e=>{if(e.target===$('bd'))closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)closeM()});
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('wwb-lang',lang)}catch(e){}render();drawModal()}));
