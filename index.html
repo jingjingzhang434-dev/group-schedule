@@ -76,13 +76,13 @@ body.locked .blk,body.locked .acts{display:none}
 .av{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font:600 13.5px/1 "Figtree","Noto Sans SC",sans-serif;border:2.5px solid var(--bg);margin-left:-10px;display:flex;align-items:center;justify-content:center;padding:0;flex:none;text-decoration:none;transition:transform .15s;position:relative}
 .av:hover,.av:focus-visible{transform:translateY(-3px);z-index:2;outline:none}
 .av.ph-on{background-size:cover;background-position:center;color:transparent}
-.av.big{width:60px;height:60px;margin:0;font-size:17px;border:2px solid var(--c);padding:3px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;box-shadow:none}
+.av.big{width:60px;height:60px;margin:0;font-size:17px;border:2px solid var(--c);padding:3px;box-shadow:none}
 .pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mini{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;flex:none}
-.pav{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}
+.pav{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);padding:2px;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}
 .pav.lg{width:36px;height:36px;font-size:12.5px}.pav.cjk{font-size:11.5px}.pav.lg.cjk{font-size:14px}.pav.ph-on{color:transparent}
-.av:not(.plus):not(.more):not(.big){border:2px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--bg)}
-.pav,.av:not(.plus):not(.more){background-color:transparent;background-image:var(--img,linear-gradient(var(--c),var(--c))),linear-gradient(#fff,#fff);background-clip:content-box,padding-box;background-origin:content-box,padding-box;background-size:cover,auto;background-position:center,center;background-repeat:no-repeat}
+.av:not(.plus):not(.more):not(.big){border:2px solid var(--c);padding:2px;box-shadow:0 0 0 2px var(--bg)}
+.pav,.av:not(.plus):not(.more),.av.big{background-color:transparent;background-image:var(--img,linear-gradient(var(--c),var(--c))),linear-gradient(#fff,#fff);background-clip:content-box,padding-box;background-origin:content-box,padding-box;background-size:cover,auto;background-position:center,center;background-repeat:no-repeat}
 .av.cjk{font-size:15px}
 .av.more{background:var(--cream);color:var(--ink)}
 .av.plus{margin-left:2px;background:none;color:var(--muted);border:1.5px dashed var(--taupe);font-size:22px;font-weight:400}
