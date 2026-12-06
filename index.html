@@ -376,7 +376,7 @@ function ordered(){return vis().sort((a,b)=>(b.id===S.me)-(a.id===S.me)||(b.host
 function colorOf(id){const ids=S.people.slice().sort((a,b)=>(b.host-a.host)||(a.joined-b.joined)).map(p=>p.id);return PAL[Math.max(0,ids.indexOf(id))%PAL.length]}
 function nameOf(p){return p.label||t('someone')}
 function mine(){return S.people.find(p=>p.id===S.me)}
-function canEdit(p){return !S.readOnly&&S.db&&S.me&&(p.id===S.me||S.owner)}
+function canEdit(p){return !!(!S.readOnly&&S.db&&S.me&&p.id===S.me)}
 function canJoin(){return !S.readOnly&&S.db&&S.me&&S.canWrite!==false&&!mine()}
 
 async function sha(txt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -577,6 +577,7 @@ function write(path,fn){const run=()=>fn(S.db.doc(path));S.status='saving';rende
 function bodyOf(p,patch){return{grpSet:!!p.grpSet,lnHash:p.lnHash||'',lnSalt:p.lnSalt||'',pwHash:p.pwHash||'',pwSalt:p.pwSalt||'',photo:p.photo||'',groups:p.groups||[],label:p.label,base:p.base,host:p.host,joined:p.joined||Date.now(),stops:p.stops.map(s=>({id:s.id,place:s.place,from:s.from,to:s.to,note:s.note,tent:s.tent,busy:s.busy})),updated:Date.now(),...patch}}
 
 $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)return;
+  if((m.kind==='add'||m.kind==='stop'||m.kind==='me')&&m.pid&&m.pid!==S.me)return closeM();
   if(m.kind==='add'||m.kind==='stop'){const p=S.people.find(q=>q.id===m.pid);if(!p)return closeM();
     const place=$('f-place').value.trim(),from=$('f-from').value,to=$('f-to').value;
     if(!place)return err('needPlace');if(!validD(from)||!validD(to))return err('needDates');if(to<from)return err('badDates');
@@ -636,7 +637,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='joingrp'){const p=mine(),g=cur();if(p&&g){if(S.appr[g.id+'~'+p.id]===false)write('approvals/'+g.id+'~'+p.id,r=>r.delete());const groups=[...new Set(groupsOf(p).concat(g.id))];p.groups=groups;write('plans/'+p.id,r=>r.set(bodyOf(p,{groups})))}return}
   if(a==='delgrp'){if(!modal.armed){modal.armed=true;return drawModal()}const g=S.groups.find(x=>x.id===modal.gid);if(g){write('groups/'+g.id,r=>r.delete());if(cur()&&cur().id===g.id)S.gid=null}return closeM()}
   if(a==='delstop'||a==='delme'){if(!modal.armed){modal.armed=true;return drawModal()}
-    const p=S.people.find(q=>q.id===modal.pid);if(!p)return closeM();
+    const p=S.people.find(q=>q.id===modal.pid);if(!p||p.id!==S.me)return closeM();
     if(a==='delstop')write('plans/'+p.id,r=>r.set(bodyOf(p,{stops:p.stops.filter(x=>x.id!==modal.sid)})));
     else write('plans/'+p.id,r=>r.delete());closeM()}
 });
