@@ -543,10 +543,11 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
      <div class="foot">${m.kind==='me'?`<button type="button" class="btn danger" data-a="delme">${m.armed?t('confirmDel'):t('delMe')}</button>`:''}<span class="sp"></span>
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${m.kind==='join'?t('save')+' →':t('save')}</button></div>`}
   else if(m.kind==='profile'){const p=mine();if(!p)return closeM();
-    f.innerHTML=`${profileHTML(p)}<div class="pf-acts"><button type="button" class="btn" data-a="mkshare">${t('share')}</button><button type="button" class="btn sec" data-a="me" data-p="${esc(p.id)}">${t('editP')}</button><span class="sp" style="flex:1"></span><button type="button" class="btn sec" data-a="close">${t('close')}</button></div><div style="margin-top:10px"><button type="button" class="lk" data-a="logout">Switch profile / log out</button></div>
+    f.innerHTML=`${profileHTML(p)}<div class="pf-acts"><button type="button" class="btn" data-a="mkshare">${t('share')}</button><button type="button" class="btn sec" data-a="me" data-p="${esc(p.id)}">${t('editP')}</button></div>
      ${m.share?`<div class="sharebox"><div class="k">LINK</div><div class="copyrow"><input id="f-link" readonly value="${esc(m.share.link)}"><button type="button" class="btn" data-a="copylink" style="border-radius:999px">Copy</button></div>
        <div class="k">ONE-TIME CODE</div><div class="code">${esc(m.share.code)}</div>
-       <div class="hint2" id="f-exp"></div><div class="err" id="f-err"></div></div>`:''}`}
+       <div class="hint2" id="f-exp"></div><div class="err" id="f-err"></div></div>`:''}
+     <div class="foot"><button type="button" class="lk" data-a="logout">Switch profile / log out</button><span class="sp"></span><button type="button" class="btn sec" data-a="close" style="border-radius:999px">${t('close')}</button></div>`}
   else if(m.kind==='invite'){const g=cur();const link=location.origin+location.pathname+(g?'#g-'+g.id:'');
     f.innerHTML=`<h3>Invite people${g?' to '+esc(g.name):''}</h3><p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">Send them this link. They create a profile, ask to join, and any member of the group can approve them.</p>
      <div class="copyrow"><input id="f-link" readonly value="${esc(link)}"><button type="button" class="btn" data-a="copylink" style="border-radius:999px">Copy</button></div><div class="err" id="f-err"></div>
