@@ -80,10 +80,10 @@ body.locked .blk,body.locked .acts{display:none}
 .pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mini{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;flex:none}
 .pav{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}
-.pav.lg{width:36px;height:36px;font-size:12.5px}.pav.cjk{font-size:9.5px}.pav.lg.cjk{font-size:11px}.pav.ph-on{color:transparent}
+.pav.lg{width:36px;height:36px;font-size:12.5px}.pav.cjk{font-size:11.5px}.pav.lg.cjk{font-size:14px}.pav.ph-on{color:transparent}
 .av:not(.plus):not(.more):not(.big){border:2px solid var(--c);padding:2px;background-color:var(--c);background-clip:content-box;background-origin:content-box;background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--bg)}
 .pav,.av:not(.plus):not(.more){background-color:transparent;background-image:var(--img,linear-gradient(var(--c),var(--c))),linear-gradient(#fff,#fff);background-clip:content-box,padding-box;background-origin:content-box,padding-box;background-size:cover,auto;background-position:center,center;background-repeat:no-repeat}
-.av.cjk{font-size:12px;letter-spacing:-.02em}
+.av.cjk{font-size:15px}
 .av.more{background:var(--cream);color:var(--ink)}
 .av.plus{margin-left:2px;background:none;color:var(--muted);border:1.5px dashed var(--taupe);font-size:22px;font-weight:400}
 .av.plus:hover{color:var(--ink);border-color:var(--ink)}
@@ -394,7 +394,7 @@ function render(){renderGate();
   renderTL();renderMeets(meets);renderPeople();
 }
 function initials(n){n=String(n).trim();if(!n)return '?';
-  if(/[\u3400-\u9fff\uac00-\ud7af\u3040-\u30ff]/.test(n)){const c=[...n.replace(/\s+/g,'')];return c.length>=3?c.slice(-2).join(''):c.join('')}
+  if(/[\u3400-\u9fff\uac00-\ud7af\u3040-\u30ff]/.test(n)){return [...n.replace(/\s+/g,'')][0]}
   const w=n.split(/\s+/).filter(Boolean);return ((w[0][0]||'')+(w.length>1?w[w.length-1][0]:'')).toUpperCase()}
 function errText(c){
   if(/permission/i.test(c))return "Couldn't save: the database refused it (permission-denied). In Firebase → Firestore Database → Rules, allow reads and writes. ("+c+")";
