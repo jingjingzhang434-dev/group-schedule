@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>病友交流群</title>
+<title>Share your schedule!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Figtree:wght@400;500;600;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -79,7 +79,7 @@ body.locked .blk,body.locked .acts{display:none}
 .banner:empty{display:none}
 </style>
 <section class="intro-panel" id="now"><div class="inner">
-  <div class="head"><div class="tline"><h1 id="title">病友交流群</h1><button class="pen" id="pen" data-a="settings" hidden aria-label="Edit" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button></div>
+  <div class="head"><div class="tline"><h1 id="title">Share your schedule!</h1><button class="pen" id="pen" data-a="settings" hidden aria-label="Edit" title="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button></div>
     <div class="right"><span class="sync" id="sync"></span></div></div>
   <p class="sub" id="subtitle"></p>
   <div class="groups" id="groups"></div>
@@ -214,25 +214,25 @@ const FIREBASE_CONFIG = {
 /* Starting data, written once if the database is empty */
 const SEED = {
   "groups/g1": {"name":"病友交流群","created":1},
-  "meta/info": {"title":"病友交流群","sub":""}
+  "meta/info": {"title":"Share your schedule!","sub":""}
 };
 {
-const T={en:{kick:'SHARED WHEREABOUTS',title:"Where we'll be",tabs:['Right now','Timeline','Meetups','Everyone'],
+const T={en:{kick:'SHARED WHEREABOUTS',title:'Share your schedule!',tabs:['Right now','Timeline','Meetups','Everyone'],
  people:'PEOPLE',stops:'PLANNED STOPS',todayK:'TODAY',join:'Add yourself',addStop:'Add a stop',editMe:'Edit my info',settings:'Edit title',grpL:'Groups',newGrp:'New group',grpName:'Group name',grpT:'Group',needGrp:'Pick at least one group.',locked:'Join this group to see members\' schedules.',joinGrp:'Join this group',members:'members',delGrp:'Delete group',
  hNow:'Right now',pNow:'Where everyone is today, and where they head next.',hTl:'Timeline',pTl:'Each row is a person; each bar is a stay. Tap a bar for details.',
  hMeet:'Meetups',pMeet:'Times when two or more people are in the same place.',hPpl:'Everyone',pPpl:'Each person adds and edits their own stops.',
- today:'Today',in:'In',until:'until',from:'from',next:'Next',home:'At home',noPlans:'No stops shared yet',nothing:'Nothing here yet.',
- noMeet:'No overlaps yet. When two people put the same city on overlapping dates, it shows up here.',
+ today:'Today',in:'In',until:'until',from:'from',next:'Next',home:'Based in',noPlans:'No stops shared yet.',nothing:'Nothing here yet.',
+ noMeet:'No overlaps yet. When two people add the same city for overlapping dates, it will show up here.',
  emptyAll:'No one has added a schedule yet.',tent:'Tentative',conf:'Confirmed',you:'You',host:'Host',past:'Past stops',edit:'Edit',
- place:'Place (city / area)',start:'Arrive',end:'Leave',note:'Note (optional)',tentL:'Not confirmed yet',save:'Save',cancel:'Cancel',del:'Delete',
- needPlace:'Add a place.',needDates:'Add both dates.',badDates:'Leave date is before arrive date.',
- meT:'About you',nameL:'Your name (as others see it)',baseL:'Home city (optional)',needName:'Add a name.',
- setT:'Page title',titleL:'Title',subL:'Short note under the title (optional)',
+ place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',save:'Save',cancel:'Cancel',del:'Delete',
+ needPlace:'Add a place.',needDates:'Add both an arrival and a departure date.',badDates:'The departure date is before the arrival date.',
+ meT:'About you',nameL:'Your name (shown to others)',baseL:'Home city (optional)',needName:'Add a name.',
+ setT:'Page title',titleL:'Title',subL:'Short description under the title (optional)',
  newStop:'New stop',editStop:'Edit stop',stopT:'Stop',close:'Close',
  signedOut:'This page is not connected to its database yet.',claim:'Already on the list? Tap your name:',
- viewOnly:'You can view this calendar. To add your own schedule, ask the owner to give you edit access.',
+ viewOnly:'You can view this calendar. To add your own schedule, ask the owner for edit access.',
  loading:'Loading…',slow:"Can't reach the shared data yet. It may be out of date.",saved:'Saved',saving:'Saving…',failed:"Couldn't save. Try again.",
- delMe:'Remove me from this calendar',confirmDel:'Tap again to confirm',someone:'Someone',days:'days',and:'&'},
+ delMe:'Remove me from this calendar',confirmDel:'Tap again to confirm',someone:'Someone',days:'days',day:'day',and:'&'},
 zh:{kick:'共享行程',title:'我们在哪',tabs:['现在','时间轴','碰面','所有人'],
  people:'人数',stops:'计划站点',todayK:'今天',join:'加入并添加行程',addStop:'添加一站',editMe:'编辑我的信息',settings:'编辑标题',grpL:'所在群组',newGrp:'新建群组',grpName:'群组名称',grpT:'群组',needGrp:'至少选一个群组。',locked:'加入这个群组后，才能看到组里成员的行程。',joinGrp:'加入这个群组',members:'人',delGrp:'删除群组',
  hNow:'现在',pNow:'每个人今天在哪，下一站去哪。',hTl:'时间轴',pTl:'每一行是一个人，每一段是一次停留。点击色块查看详情。',
@@ -290,7 +290,7 @@ function render(){
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
   const meets=findMeets();
-  const g=cur(),ttl=S.meta.title||t('title');$('title').textContent=ttl;document.title=ttl;
+  const g=cur(),ttl=(S.meta.title&&S.meta.title!=='病友交流群'?S.meta.title:'')||t('title');$('title').textContent=ttl;document.title=ttl;
   $('groups').innerHTML=(S.groups.length>1||S.owner)?S.groups.map(x=>`<span class="gchip${g&&x.id===g.id?' on':''}"><button class="gname" data-a="grp" data-g="${esc(x.id)}">${esc(x.name)}<span class="n">${S.people.filter(p=>groupsOf(p).includes(x.id)).length}</span></button>${S.owner&&S.db?`<button class="gpen" data-a="editgrp" data-g="${esc(x.id)}" aria-label="${esc(t('grpT'))}" title="${esc(t('grpT'))}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button>`:''}</span>`).join('')+(S.owner&&S.db?`<button class="gchip add" data-a="newgrp" aria-label="${t('newGrp')}" title="${t('newGrp')}">+</button>`:''):'';
   $('subtitle').textContent=S.meta.sub||'';
   const ps=ordered(),shown=ps.slice(0,8),more=ps.length-shown.length,plus=canJoin()||(mine()&&canEdit(mine()));
@@ -360,7 +360,7 @@ function renderMeets(ms){
   if(!ms.length){$('meets').innerHTML=`<div class="empty" style="grid-column:1/-1">${t('noMeet')}</div>`;return}
   $('meets').innerHTML=ms.map(m=>{const names=[...m.ids].map(id=>{const p=S.people.find(q=>q.id===id);return p?nameOf(p):''}).filter(Boolean);
     const days=dn(m.to)-dn(m.from)+1;
-    return `<div class="meet"><b>${esc(m.place)}</b><div class="ppl">${esc(names.join(lang==='zh'?'、':', '))}</div><div class="d">${esc(range(m.from,m.to))} · ${days} ${t('days')}</div></div>`}).join('');
+    return `<div class="meet"><b>${esc(m.place)}</b><div class="ppl">${esc(names.join(lang==='zh'?'、':', '))}</div><div class="d">${esc(range(m.from,m.to))} · ${days} ${days===1?t('day'):t('days')}</div></div>`}).join('');
 }
 function stopRow(p,s){const past=s.to<TODAY;
   return `<li class="${past?'past':''}"><span class="stop-dt">${esc(s.from===s.to?mdy(s.from):mdy(s.from)+' – '+mdy(s.to))}</span><span class="stop-pl">${esc(s.place)}</span>${s.tent?`<span class="tag">${t('tent')}</span>`:''}
