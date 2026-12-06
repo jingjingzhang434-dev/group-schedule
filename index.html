@@ -13,11 +13,11 @@
    PICTURE: the shared timeline, one row per person, coloured stays
    COLOUR and TYPE: white ground, cream bands, ink #241E1A, red #D2462F, teal #0F5C63; Zilla Slab + Figtree / Noto
    LAYOUT: topbar, sticky cream tabs, title, "right now" strip, timeline, meetups, everyone */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
   --bg:light-dark(#fff,#16130f);--card:light-dark(#fff,#1f1b16);--ink:light-dark(#241E1A,#F2EEE6);--muted:light-dark(#6E665E,#A9A196);
   --line:light-dark(#E6E1D6,#35302a);--taupe:light-dark(#BEB9A7,#5a5348);--cream:light-dark(#F2F0E9,#221e19);--sand:light-dark(#F3E9E0,#2c241d);
   --accent:#D2462F;--teal:light-dark(#0F5C63,#5FB3BB);--logo:#5BC2D3;--slab:"Zilla Slab","Noto Serif SC",Georgia,serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}html{scroll-padding-top:60px}
 body{background:var(--bg);color:var(--ink);font:14.5px/1.6 "Figtree","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
