@@ -144,7 +144,12 @@ body.locked .blk,body.locked .acts{display:none}
 .bz{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;margin-left:5px;padding:0 5px;border-radius:3px;background:var(--ink);color:var(--bg);vertical-align:1px}
 .tag.busy{background:var(--ink);color:var(--bg)}
 .bsg{position:absolute;bottom:3px;height:8px;border-radius:2px;background:repeating-linear-gradient(135deg,var(--c) 0 3px,var(--bg) 3px 6px);box-shadow:inset 0 0 0 1.5px var(--c)}
-.brow{display:flex;align-items:center;gap:6px;margin-bottom:6px}.brow input{flex:1;padding:7px 8px;border:1px solid var(--taupe);border-radius:4px;background:var(--bg);font-size:15px}
+.brow{display:flex;align-items:center;gap:6px;margin-bottom:6px}.bcell{flex:1;display:flex;flex-direction:column;gap:4px}
+.brow input{width:100%;padding:6px 8px;border:1px solid var(--taupe);border-radius:4px;background:var(--bg);font-size:15px}
+.hint2{font-size:11.5px;color:var(--muted);margin:0 0 8px}
+.bar.busy .lb{max-width:none;overflow:visible}
+.bsg.hr{min-width:3px;background:var(--ink);box-shadow:none;opacity:.8}
+.bn{font-size:12px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
 .rmb{font-size:18px;text-decoration:none;width:30px;height:30px}.bacts{display:flex;gap:6px;flex-wrap:wrap}
 .bar.tent .sg{background:none;border:2px dashed var(--c);height:8px}
 .bar.cutl .sg{border-top-left-radius:0;border-bottom-left-radius:0}.bar.cutr .sg{border-top-right-radius:0;border-bottom-right-radius:0}
@@ -235,7 +240,7 @@ const T={en:{kick:'SHARED WHEREABOUTS',title:'Share your schedule!',tabs:['Right
  today:'Today',in:'In',until:'until',from:'from',next:'Next',home:'Based in',noPlans:'No stops shared yet.',nothing:'Nothing here yet.',
  noMeet:'No overlaps yet. When two people add the same city for overlapping dates, it will show up here.',
  emptyAll:'No one has added a schedule yet.',tent:'Tentative',conf:'Confirmed',you:'You',host:'Host',past:'Past stops',edit:'Edit',
- place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',photoL:'Photo (optional)',addPhoto:'Upload photo',changePhoto:'Change photo',rmPhoto:'Remove',badPhoto:"Couldn't read that image. Try a JPG or PNG.",busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',save:'Save',cancel:'Cancel',del:'Delete',
+ place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',photoL:'Photo (optional)',addPhoto:'Upload photo',changePhoto:'Change photo',rmPhoto:'Remove',badPhoto:"Couldn't read that image. Try a JPG or PNG.",busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',badBusyT:'The end time must be after the start time.',busyHint:'Times are optional. Leave them empty to mark whole days.',save:'Save',cancel:'Cancel',del:'Delete',
  needPlace:'Add a place.',needDates:'Add both an arrival and a departure date.',badDates:'The departure date is before the arrival date.',
  meT:'About you',nameL:'Your name (shown to others)',baseL:'Home city (optional)',needName:'Add a name.',
  setT:'Page title',titleL:'Title',subL:'Short description under the title (optional)',
@@ -286,12 +291,19 @@ S.start=weekStart(dn(TODAY));
 function person(d){const x=d.data()||{};return{id:d.id,photo:okPhoto(x.photo),groups:(Array.isArray(x.groups)?x.groups:[]).map(String),label:String(x.label||''),base:String(x.base||''),host:!!x.host,joined:+x.joined||0,
   stops:(Array.isArray(x.stops)?x.stops:[]).filter(s=>s&&validD(s.from)&&validD(s.to)).map(s=>({id:String(s.id||Math.random()),place:String(s.place||''),from:s.from,to:s.to<s.from?s.from:s.to,note:String(s.note||''),tent:!!s.tent,busy:parseBusy(s.busy,s.from,s.to<s.from?s.from:s.to)})).sort((a,b)=>a.from<b.from?-1:1)}}
 function parseBusy(b,f,t){if(b===true)return[{from:f,to:t}];if(!Array.isArray(b))return[];
-  return b.filter(x=>x&&validD(x.from)&&validD(x.to)).map(x=>({from:x.from<f?f:x.from,to:x.to>t?t:x.to})).filter(x=>x.from<=x.to).sort((a,c)=>a.from<c.from?-1:1)}
-function freeSegs(s){let segs=[[dn(s.from),dn(s.to)]];for(const b of s.busy||[]){const bf=dn(b.from),bt=dn(b.to),nx=[];
+  return b.filter(x=>x&&validD(x.from)&&validD(x.to)).map(x=>({from:x.from<f?f:x.from,to:x.to>t?t:x.to,ft:x.from>=f&&okT(x.ft)?x.ft:'',tt:x.to<=t&&okT(x.tt)?x.tt:''}))
+    .filter(x=>x.from<x.to||(x.from===x.to&&!(x.ft&&x.tt&&x.ft>=x.tt))).sort((a,c)=>(a.from+a.ft)<(c.from+c.ft)?-1:1)}
+function okT(v){return typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)}
+const mins=v=>{const[h,m]=v.split(':').map(Number);return h*60+m};
+function fT(v){const d=new Date(Date.UTC(2000,0,1,0,mins(v)));return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'UTC'})}
+function bTxt(b){if(!b.ft&&!b.tt)return range(b.from,b.to);
+  if(b.from===b.to)return fmt(b.from)+', '+fT(b.ft||'00:00')+'–'+(b.tt?fT(b.tt):'end of day');
+  return fmt(b.from)+(b.ft?' '+fT(b.ft):'')+' – '+fmt(b.to)+(b.tt?' '+fT(b.tt):'')}
+function freeSegs(s){let segs=[[dn(s.from),dn(s.to)]];for(const b of s.busy||[]){const bf=dn(b.from)+(b.ft?1:0),bt=dn(b.to)-(b.tt?1:0),nx=[];if(bf>bt)continue;
   for(const[a,c]of segs){if(bt<a||bf>c){nx.push([a,c]);continue}if(bf>a)nx.push([a,bf-1]);if(bt<c)nx.push([bt+1,c])}segs=nx}return segs.map(([a,c])=>[iso(a),iso(c)])}
 function isWhole(s){return s.busy&&s.busy.length>0&&freeSegs(s).length===0}
-function busyTxt(s){return s.busy.map(b=>range(b.from,b.to)).join(', ')}
-function brow(f,t){return `<div class="brow"><input type="date" class="bf" value="${esc(f)}" aria-label="Busy from"><span>–</span><input type="date" class="bt" value="${esc(t)}" aria-label="Busy until"><button type="button" class="lk rmb" data-a="rmbusy" aria-label="Remove">×</button></div>`}
+function busyTxt(s){return s.busy.map(bTxt).join(', ')}
+function brow(f,t,ft,tt){return `<div class="brow"><div class="bcell"><input type="date" class="bf" value="${esc(f)}" aria-label="Busy from date"><input type="time" class="bft" value="${esc(ft||'')}" aria-label="Busy from time (optional)"></div><span>–</span><div class="bcell"><input type="date" class="bt" value="${esc(t)}" aria-label="Busy until date"><input type="time" class="btt" value="${esc(tt||'')}" aria-label="Busy until time (optional)"></div><button type="button" class="lk rmb" data-a="rmbusy" aria-label="Remove">×</button></div>`}
 function okPhoto(v){return typeof v==='string'&&v.length<120000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:''}
 function avStyle(p){return `--c:${colorOf(p.id)}${p.photo?`;background-image:url('${p.photo}')`:''}`}
 function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
@@ -363,8 +375,8 @@ function renderTL(){
   for(const p of ps){
     const vis=p.stops.filter(s=>dn(s.to)>=a&&dn(s.from)<=b);
     const bars=vis.map(s=>{const f=Math.max(dn(s.from),a),e=Math.min(dn(s.to),b);
-      const bz=isWhole(s)?'':(s.busy||[]).map(x=>{const bf=Math.max(dn(x.from),f),bt=Math.min(dn(x.to),e);if(bf>bt)return'';const W=e-f+1;
-        return `<i class="bsg" style="left:${((bf-f)/W*100).toFixed(2)}%;width:${((bt-bf+1)/W*100).toFixed(2)}%"></i>`}).join('');
+      const bz=isWhole(s)?'':(s.busy||[]).map(x=>{const W=e-f+1,s0=Math.max(dn(x.from)+(x.ft?mins(x.ft)/1440:0),f),e0=Math.min(dn(x.to)+(x.tt?mins(x.tt)/1440:1),e+1);if(e0<=s0)return'';
+        return `<i class="bsg${x.ft||x.tt?' hr':''}" style="left:${((s0-f)/W*100).toFixed(3)}%;width:${((e0-s0)/W*100).toFixed(3)}%"></i>`}).join('');
       return `<button class="bar${s.tent?' tent':''}${isWhole(s)?' busy':''}${dn(s.from)<a?' cutl':''}${dn(s.to)>b?' cutr':''}" data-a="stop" data-p="${esc(p.id)}" data-s="${esc(s.id)}"
         style="left:calc(${pct(f)}% + 1px);width:calc(${((e-f+1)/N*100).toFixed(3)}% - 2px)" title="${esc(s.place+' · '+range(s.from,s.to)+(s.busy.length?' · '+t('busy')+' '+busyTxt(s):''))}"><span class="lb">${esc(s.place)}${isWhole(s)?`<em class="bz">${t('busy')}</em>`:''}</span><i class="sg"></i>${bz}</button>`}).join('');
     html+=`<div class="tl-row" style="--c:${colorOf(p.id)}"><div class="tl-name"><span class="dot"></span><span>${esc(nameOf(p))}</span></div><div class="tl-track">${bars}</div></div>`}
@@ -381,11 +393,14 @@ function findMeets(){
       if(hit){hit.ids.add(A.p.id);hit.ids.add(B.p.id)}else out.push({place:A.s.place,from:f,to:e,ids:new Set([A.p.id,B.p.id])})}}
   return out.sort((x,y)=>x.from<y.from?-1:1);
 }
+function meetNotes(m){const out=[];for(const id of m.ids){const p=S.people.find(q=>q.id===id);if(!p)continue;
+    for(const s of p.stops)if(norm(s.place)===norm(m.place))for(const b of s.busy||[])if((b.ft||b.tt)&&b.to>=m.from&&b.from<=m.to)out.push(nameOf(p)+' busy '+bTxt(b))}
+  return out.length?`<div class="bn">${out.map(x=>esc(x)).join('<br>')}</div>`:''}
 function renderMeets(ms){
   if(!ms.length){$('meets').innerHTML=`<div class="empty" style="grid-column:1/-1">${t('noMeet')}</div>`;return}
   $('meets').innerHTML=ms.map(m=>{const names=[...m.ids].map(id=>{const p=S.people.find(q=>q.id===id);return p?nameOf(p):''}).filter(Boolean);
     const days=dn(m.to)-dn(m.from)+1;
-    return `<div class="meet"><b>${esc(m.place)}</b><div class="ppl">${esc(names.join(lang==='zh'?'、':', '))}</div><div class="d">${esc(range(m.from,m.to))} · ${days} ${days===1?t('day'):t('days')}</div></div>`}).join('');
+    return `<div class="meet"><b>${esc(m.place)}</b><div class="ppl">${esc(names.join(lang==='zh'?'、':', '))}</div><div class="d">${esc(range(m.from,m.to))} · ${days} ${days===1?t('day'):t('days')}</div>${meetNotes(m)}</div>`}).join('');
 }
 function stopRow(p,s){const past=s.to<TODAY;
   return `<li class="${past?'past':''}"><span class="stop-dt">${esc(s.from===s.to?mdy(s.from):mdy(s.from)+' – '+mdy(s.to))}</span><span class="stop-pl">${esc(s.place)}</span>${s.busy.length?`<span class="tag busy">${esc(isWhole(s)?t('busy'):t('busy')+' '+busyTxt(s))}</span>`:''}${s.tent?`<span class="tag">${t('tent')}</span>`:''}
@@ -418,7 +433,7 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
      <div class="field"><label for="f-to">${t('end')}</label><input id="f-to" type="date" value="${esc(v.to)}"></div></div>
      <div class="field"><label for="f-note">${t('note')}</label><textarea id="f-note" maxlength="400">${esc(v.note)}</textarea></div>
      <label class="chk"><input id="f-tent" type="checkbox" ${v.tent?'checked':''}>${t('tentL')}</label>
-     <div class="field" style="margin-top:14px;margin-bottom:0"><label>${t('busyL')}</label><div id="f-busy">${v.busy.map(b=>brow(b.from,b.to)).join('')}</div>
+     <div class="field" style="margin-top:14px;margin-bottom:0"><label>${t('busyL')}</label><div id="f-busy">${v.busy.map(b=>brow(b.from,b.to,b.ft,b.tt)).join('')}</div><div class="hint2">${t('busyHint')}</div>
      <div class="bacts"><button type="button" class="qchip" data-a="addbusy">+ ${t('addBusy')}</button><button type="button" class="qchip" data-a="wholebusy">${t('wholeBusy')}</button></div></div>
      <div class="err" id="f-err"></div>
      <div class="foot">${s?`<button type="button" class="btn danger" data-a="delstop">${m.armed?t('confirmDel'):t('del')}</button>`:''}<span class="sp"></span>
@@ -452,8 +467,9 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
   if(m.kind==='add'||m.kind==='stop'){const p=S.people.find(q=>q.id===m.pid);if(!p)return closeM();
     const place=$('f-place').value.trim(),from=$('f-from').value,to=$('f-to').value;
     if(!place)return err('needPlace');if(!validD(from)||!validD(to))return err('needDates');if(to<from)return err('badDates');
-    const busy=[...document.querySelectorAll('#f-busy .brow')].map(r=>({from:r.querySelector('.bf').value,to:r.querySelector('.bt').value})).filter(x=>x.from||x.to);
-    if(busy.some(x=>!validD(x.from)||!validD(x.to)||x.from>x.to||x.from<from||x.to>to))return err('badBusy');
+    const busy=[...document.querySelectorAll('#f-busy .brow')].map(r=>({from:r.querySelector('.bf').value,to:r.querySelector('.bt').value,ft:r.querySelector('.bft').value||'',tt:r.querySelector('.btt').value||''})).filter(x=>x.from||x.to);
+    if(busy.some(x=>!validD(x.from)||!validD(x.to)||x.from>x.to||x.from<from||x.to>to||(x.ft&&!okT(x.ft))||(x.tt&&!okT(x.tt))))return err('badBusy');
+    if(busy.some(x=>x.from===x.to&&x.ft&&x.tt&&x.ft>=x.tt))return err('badBusyT');
     const s={id:m.sid||('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),place,from,to,note:$('f-note').value.trim(),tent:$('f-tent').checked,busy};
     const stops=m.sid?p.stops.map(x=>x.id===m.sid?s:x):p.stops.concat(s);
     write('plans/'+p.id,r=>r.set(bodyOf(p,{stops})));if(dn(from)<S.start||dn(from)>S.start+winDays()-1)S.start=weekStart(dn(from));closeM()}
