@@ -6,7 +6,7 @@
 <title>Share your schedule!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Figtree:wght@400;500;600;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Figtree:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm museum-guide, same family as the 香格里拉 travel page
    IDEA: a departures board crossed with a wall planner: who is where, when
@@ -16,11 +16,11 @@
 :root{color-scheme:light;
   --bg:light-dark(#fff,#16130f);--card:light-dark(#fff,#1f1b16);--ink:light-dark(#241E1A,#F2EEE6);--muted:light-dark(#6E665E,#A9A196);
   --line:light-dark(#E6E1D6,#35302a);--taupe:light-dark(#BEB9A7,#5a5348);--cream:light-dark(#F2F0E9,#221e19);--sand:light-dark(#F3E9E0,#2c241d);
-  --accent:#D2462F;--teal:light-dark(#0F5C63,#5FB3BB);--logo:#5BC2D3;--slab:"Zilla Slab","Noto Serif SC",Georgia,serif}
+  --accent:#D2462F;--teal:light-dark(#0F5C63,#5FB3BB);--logo:#5BC2D3;--slab:"Zilla Slab","Noto Serif SC","Songti SC","STSong","SimSun",Georgia,serif}
 :root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}html{scroll-padding-top:60px}
-body{background:var(--bg);color:var(--ink);font:14.5px/1.6 "Figtree","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:14.5px/1.6 "Figtree","Noto Serif SC","Songti SC","STSong","SimSun",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3{font-family:var(--slab);font-weight:700;margin:0;letter-spacing:-.005em}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .inner{max-width:1120px;margin:0 auto;padding:0 28px}
@@ -29,13 +29,13 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </head>
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .25s">
-  <div style="font:700 clamp(28px,6vw,40px)/1.1 'Zilla Slab','Noto Serif SC',Georgia,serif;color:#241E1A;text-align:center;padding:0 20px">Share your schedule!</div>
-  <div id="bootmsg" style="font:14px/1.4 'Figtree','Noto Sans SC',system-ui,sans-serif;color:#8a8279;text-align:center;padding:0 24px;max-width:420px">Loading...</div>
+  <div style="font:700 clamp(28px,6vw,40px)/1.1 'Zilla Slab','Noto Serif SC','Songti SC','STSong','SimSun',Georgia,serif;color:#241E1A;text-align:center;padding:0 20px">Share your schedule!</div>
+  <div id="bootmsg" style="font:14px/1.4 'Figtree','Noto Serif SC','Songti SC','STSong','SimSun',system-ui,sans-serif;color:#8a8279;text-align:center;padding:0 24px;max-width:420px">Loading...</div>
 </div>
 <script>setTimeout(function(){var m=document.getElementById('bootmsg');if(m)m.textContent='Still loading… If you are in mainland China, this site may need a VPN to load.'},12000)</script>
 <style>
 .topbar .inner{display:flex;align-items:center;justify-content:space-between;height:80px;gap:16px}
-.logo{display:flex;flex-direction:column;color:var(--logo);font-family:"Noto Serif SC",serif;font-weight:900;font-size:21px;line-height:.98;letter-spacing:.06em;text-decoration:none}
+.logo{display:flex;flex-direction:column;color:var(--logo);font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:900;font-size:21px;line-height:.98;letter-spacing:.06em;text-decoration:none}
 .top-right{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted)}
 .lang{display:inline-flex;border:1px solid var(--taupe);border-radius:999px;overflow:hidden;padding:2px}
 .lang button{border:0;border-radius:999px;background:none;padding:6px 12px;font-size:12.5px;color:var(--muted);min-height:32px}
@@ -80,13 +80,13 @@ body.locked .blk,body.locked .acts{display:none}
 .chk-list{display:flex;flex-direction:column;gap:6px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .avs{display:flex;align-items:center;padding-left:10px}
-.av{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font:600 13.5px/1 "Figtree","Noto Sans SC",sans-serif;border:2.5px solid var(--bg);margin-left:-10px;display:flex;align-items:center;justify-content:center;padding:0;flex:none;text-decoration:none;transition:transform .15s;position:relative}
+.av{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font:600 13.5px/1 "Figtree","Noto Serif SC","Songti SC","STSong","SimSun",sans-serif;border:2.5px solid var(--bg);margin-left:-10px;display:flex;align-items:center;justify-content:center;padding:0;flex:none;text-decoration:none;transition:transform .15s;position:relative}
 .av:hover,.av:focus-visible{transform:translateY(-3px);z-index:2;outline:none}
 .av.ph-on{background-size:cover;background-position:center;color:transparent}
 .av.big{width:60px;height:60px;margin:0;font-size:17px;border:2px solid var(--c);padding:3px;box-shadow:none}
 .pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mini{width:26px;height:26px;border-radius:50%;background:var(--c) center/cover;flex:none}
-.pav{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);padding:2px;color:#fff;font:600 10.5px/1 "Figtree","Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}
+.pav{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);padding:2px;color:#fff;font:600 10.5px/1 "Figtree","Noto Serif SC","Songti SC","STSong","SimSun",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible}
 .pav.lg{width:36px;height:36px;font-size:12.5px}.pav.cjk{font-size:11.5px}.pav.lg.cjk{font-size:14px}.pav.ph-on{color:transparent}
 .av:not(.plus):not(.more):not(.big){border:2px solid var(--c);padding:2px;box-shadow:none;margin-left:-6px}
 .pav,.av:not(.plus):not(.more),.av.big{background-color:transparent;background-image:var(--img,linear-gradient(var(--c),var(--c))),linear-gradient(#fff,#fff);background-clip:content-box,padding-box;background-origin:content-box,padding-box;background-size:cover,auto;background-position:center,center;background-repeat:no-repeat}
