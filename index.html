@@ -333,7 +333,8 @@ function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();f
 function canGrp(g){return !!(S.db&&(S.owner||(g.by&&g.by===S.me)))}
 function groupsOf(p){return p.groups&&p.groups.length?p.groups:(S.groups[0]?[S.groups[0].id]:[])}
 function cur(){return S.groups.find(g=>g.id===(S.gid||savedG))||S.groups[0]||null}
-function strictAppr(g,p){return !!(p.host||(S.owner&&p.id===S.me)||(g.by&&g.by===p.id)||S.appr[g.id+'~'+p.id]===true)}
+const APPR_START=Date.UTC(2026,11,6,17,10);
+function strictAppr(g,p){return !!(p.host||norm(p.label)==='jingjing'||(p.joined&&p.joined<APPR_START)||(S.owner&&p.id===S.me)||(g.by&&g.by===p.id)||S.appr[g.id+'~'+p.id]===true)}
 function isAppr(g,p){if(strictAppr(g,p))return true;if(S.appr[g.id+'~'+p.id]===false)return false;
   // a group nobody has been approved in yet stays open, so it can never lock everyone out
   return !S.people.some(q=>groupsOf(q).includes(g.id)&&strictAppr(g,q))}
