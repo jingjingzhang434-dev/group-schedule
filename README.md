@@ -17,7 +17,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{col}/{id} {
-      allow read, write: if col in ['plans', 'groups', 'meta'];
+      allow read, write: if col in ['plans', 'groups', 'meta', 'approvals'];
     }
   }
 }

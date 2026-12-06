@@ -54,7 +54,10 @@ nav.jump{position:sticky;top:0;z-index:20;background:var(--cream);border-block:1
 .gpen:hover,.gpen:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .gchip .n{font-size:11px;color:var(--muted)}.gchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.gchip.on .n{color:inherit;opacity:.7}
 .gchip.add{border-style:dashed;color:var(--muted);font-size:17px;padding:0 12px;min-height:34px}.gchip:hover{border-color:var(--ink)}
-.lock:empty{display:none}.lock{border:1px dashed var(--taupe);border-radius:4px;padding:28px;text-align:center;color:var(--muted);margin-bottom:30px}.lock p{margin:0 0 12px}
+.lock:empty,.reqs:empty{display:none}
+.reqs{border:1px solid var(--ink);border-radius:6px;padding:14px 16px;margin-bottom:40px}.reqs h3{font-size:17px;margin-bottom:6px}
+.req{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.req .sp{flex:1}.req .mini{width:26px;height:26px}
+.lock{border:1px dashed var(--taupe);border-radius:4px;padding:28px;text-align:center;color:var(--muted);margin-bottom:30px}.lock p{margin:0 0 12px}
 body.locked .blk,body.locked .acts{display:none}
 .chk-list{display:flex;flex-direction:column;gap:6px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -109,6 +112,7 @@ body.locked .blk,body.locked .acts{display:none}
 </style>
 <main class="wrap">
 <div class="lock" id="lock"></div>
+<div class="reqs" id="reqs"></div>
 <style>
 .meets{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .meet{border:1px solid var(--line);border-left:4px solid var(--teal);padding:12px 14px;border-radius:3px}
@@ -169,7 +173,7 @@ body.locked .blk,body.locked .acts{display:none}
 
 <style>
 .people{display:block}
-.person{padding:14px 0 16px;border-bottom:1px solid var(--line);border-radius:4px;transition:box-shadow .3s}
+.person{padding:14px 0 16px;border-radius:4px;transition:box-shadow .3s}
 .person:last-child{border-bottom:0}
 .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ph h3{font-size:18px}
 .base{font-size:12.5px;color:var(--muted)}
@@ -235,7 +239,7 @@ const SEED = {
 };
 {
 const T={en:{kick:'SHARED WHEREABOUTS',title:'Share your schedule!',tabs:['Right now','Timeline','Meetups','Everyone'],
- people:'PEOPLE',stops:'PLANNED STOPS',todayK:'TODAY',join:'Add yourself',addStop:'Add a stop',editMe:'Edit my info',settings:'Edit title',grpL:'Groups',newGrp:'New group',grpName:'Group name',grpT:'Group',needGrp:'Pick at least one group.',locked:'Join this group to see members\' schedules.',joinGrp:'Join this group',members:'members',delGrp:'Delete group',
+ people:'PEOPLE',stops:'PLANNED STOPS',todayK:'TODAY',join:'Add yourself',addStop:'Add a stop',editMe:'Edit my info',settings:'Edit title',grpL:'Groups',newGrp:'New group',grpName:'Group name',grpT:'Group',needGrp:'Pick at least one group.',locked:'Join this group to see members\' schedules. A member needs to approve your request.',askJoin:'Ask to join',pendingMsg:'Request sent. You can see this group once a member approves you.',reqH:'Join requests',approve:'Approve',decline:'Decline',joinGrp:'Join this group',members:'members',delGrp:'Delete group',
  hNow:'Right now',pNow:'Where everyone is today, and where they head next.',hTl:'Timeline',pTl:'Each row is a person; each bar is a stay. Tap a bar for details.',
  hMeet:'Meetups',pMeet:'Times when two or more people are in the same place.',hPpl:'Everyone',pPpl:'Each person adds and edits their own stops.',
  today:'Today',in:'In',until:'until',from:'from',next:'Next',home:'Based in',noPlans:'No stops shared yet.',nothing:'Nothing here yet.',
@@ -284,7 +288,7 @@ const mdy=s=>{const[y,m,d]=s.split('-');return m+'/'+d+'/'+y};
 const range=(a,b)=>a===b?fmt(a):fmt(a)+' – '+fmt(b);
 const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 
-const S={groups:[],gid:null,db:null,user:null,me:null,owner:false,canWrite:null,people:[],meta:{},names:{},status:'',loaded:false,start:null,signedOut:false,readOnly:false};
+const S={appr:{},groups:[],gid:null,db:null,user:null,me:null,owner:false,canWrite:null,people:[],meta:{},names:{},status:'',loaded:false,start:null,signedOut:false,readOnly:false};
 function winDays(){const w=$('tl').clientWidth;return w<520?14:w<760?21:42}
 function weekStart(n){const wd=(new Date(n*864e5).getUTCDay()+6)%7;return n-wd}
 S.start=weekStart(dn(TODAY));
@@ -313,7 +317,11 @@ function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();f
 function canGrp(g){return !!(S.db&&(S.owner||(g.by&&g.by===S.me)))}
 function groupsOf(p){return p.groups&&p.groups.length?p.groups:(S.groups[0]?[S.groups[0].id]:[])}
 function cur(){return S.groups.find(g=>g.id===(S.gid||savedG))||S.groups[0]||null}
-function inCur(p){const g=cur();return !g||groupsOf(p).includes(g.id)}
+function isAppr(g,p){return !!(p.host||(g.by&&g.by===p.id)||S.appr[g.id+'~'+p.id]===true)}
+function inGrp(g,p){return groupsOf(p).includes(g.id)&&isAppr(g,p)}
+function inCur(p){const g=cur();return !g||inGrp(g,p)}
+function asked(){const m=mine(),g=cur();return !!(m&&g&&groupsOf(m).includes(g.id)&&!isAppr(g,m)&&S.appr[g.id+'~'+m.id]!==false)}
+function pendingFor(g){return S.people.filter(p=>groupsOf(p).includes(g.id)&&!isAppr(g,p)&&S.appr[g.id+'~'+p.id]!==false)}
 function member(){const m=mine();return !!(m&&inCur(m))}
 function vis(){return member()?S.people.filter(inCur):[]}
 function ordered(){return vis().sort((a,b)=>(b.id===S.me)-(a.id===S.me)||(b.host-a.host)||(a.joined-b.joined))}
@@ -328,7 +336,7 @@ function render(){
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
   const meets=findMeets();
   const g=cur(),ttl=(S.meta.title&&S.meta.title!=='病友交流群'?S.meta.title:'')||t('title');$('title').textContent=ttl;document.title=ttl;
-  $('groups').innerHTML=(S.groups.length>1||S.db)?S.groups.map(x=>`<span class="gchip${g&&x.id===g.id?' on':''}"><button class="gname" data-a="grp" data-g="${esc(x.id)}">${esc(x.name)}<span class="n">${S.people.filter(p=>groupsOf(p).includes(x.id)).length}</span></button>${canGrp(x)?`<button class="gpen" data-a="editgrp" data-g="${esc(x.id)}" aria-label="${esc(t('grpT'))}" title="${esc(t('grpT'))}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button>`:''}</span>`).join('')+(S.db&&S.me?`<button class="gchip add" data-a="newgrp" aria-label="${t('newGrp')}" title="${t('newGrp')}">+</button>`:''):'';
+  $('groups').innerHTML=(S.groups.length>1||S.db)?S.groups.map(x=>`<span class="gchip${g&&x.id===g.id?' on':''}"><button class="gname" data-a="grp" data-g="${esc(x.id)}">${esc(x.name)}<span class="n">${S.people.filter(p=>inGrp(x,p)).length}</span></button>${canGrp(x)?`<button class="gpen" data-a="editgrp" data-g="${esc(x.id)}" aria-label="${esc(t('grpT'))}" title="${esc(t('grpT'))}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button>`:''}</span>`).join('')+(S.db&&S.me?`<button class="gchip add" data-a="newgrp" aria-label="${t('newGrp')}" title="${t('newGrp')}">+</button>`:''):'';
   $('subtitle').textContent=S.meta.sub||'';
   const ps=ordered(),shown=ps.slice(0,8),more=ps.length-shown.length,plus=canJoin()||(mine()&&canEdit(mine()));
   const pa=canJoin()?'join':member()?'add':'joingrp';
@@ -336,7 +344,10 @@ function render(){
    ${more>0?`<a class="av more" href="#people">+${more}</a>`:''}</div>
    ${plus?`<button class="av plus" data-a="${pa}" data-p="${esc(S.me)}" title="${esc(pa==='add'?t('addStop'):t('joinGrp'))}" aria-label="${esc(pa==='add'?t('addStop'):t('joinGrp'))}">+</button>`:''}`;
   const locked=S.loaded&&!S.signedOut&&!member()&&!!cur();document.body.classList.toggle('locked',locked);
-  $('lock').innerHTML=locked?`<p>${esc(t('locked'))}</p>${plus?`<button class="btn" data-a="${pa}" data-p="${esc(S.me)}">${t('joinGrp')}</button>`:''}`:'';
+  $('lock').innerHTML=!locked?'':asked()?`<p>${esc(t('pendingMsg'))}</p>`:`<p>${esc(t('locked'))}</p>${plus?`<button class="btn" data-a="${pa}" data-p="${esc(S.me)}">${t('askJoin')}</button>`:''}`;
+  const pend=member()&&g?pendingFor(g):[];
+  $('reqs').innerHTML=pend.length?`<h3>${t('reqH')}</h3>${pend.map(p=>`<div class="req"><span class="mini" style="${avStyle(p)}"></span><b>${esc(nameOf(p))}</b>${p.base?`<span class="base">${esc(t('home')+' '+p.base)}</span>`:''}<span class="sp"></span>
+    <button class="btn small" data-a="approve" data-p="${esc(p.id)}">${t('approve')}</button><button class="btn small sec" data-a="decline" data-p="${esc(p.id)}">${t('decline')}</button></div>`).join('')}`:'';
   $('pen').hidden=!(S.owner&&S.db);
   $('banner').textContent=S.err?errText(S.err):S.signedOut?t('signedOut'):(S.readOnly||S.canWrite===false)&&!mine()&&S.loaded?t('viewOnly'):(!S.loaded&&S.status==='slow')?t('slow'):'';
   $('sync').textContent=S.status==='saving'?t('saving'):S.status==='saved'?t('saved'):S.status==='failed'?t('failed'):(!S.loaded&&!S.signedOut?t('loading'):'');
@@ -495,12 +506,13 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
     if(m.kind==='join'){S.people.push({...p,label,base,groups,photo});if(groups.length)S.gid=groups.includes((cur()||{}).id)?cur().id:groups[0];open('add',S.me)}else closeM()}
   else if(m.kind==='settings'){const title=$('f-title').value.trim(),sub=$('f-sub').value.trim();write('meta/info',r=>r.set({title,sub}));closeM()}
   else if(m.kind==='editgrp'||m.kind==='newgrp'){const name=$('f-gname').value.trim();if(!name)return err('needName');
-    if(m.kind==='newgrp'){const id='g'+Date.now().toString(36);write('groups/'+id,r=>r.set({name,created:Date.now(),by:S.me||''}));setG(id);
+    if(m.kind==='newgrp'){const id='g'+Date.now().toString(36);write('groups/'+id,r=>r.set({name,created:Date.now(),by:S.me||''}));write('approvals/'+id+'~'+S.me,r=>r.set({ok:true,by:S.me||'',at:Date.now()}));setG(id);
       const me=mine();if(me){const groups=[...new Set(groupsOf(me).concat(id))];me.groups=groups;write('plans/'+me.id,r=>r.set(bodyOf(me,{groups})))}else{closeM();return open('join',S.me)}}
     else{const g=S.groups.find(x=>x.id===m.gid);if(g)write('groups/'+g.id,r=>r.set({name,created:g.created||Date.now(),by:g.by||''}))}closeM()}
 });
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeM();
+  if(a==='approve'||a==='decline'){const g=cur();if(g)write('approvals/'+g.id+'~'+b.dataset.p,r=>r.set({ok:a==='approve',by:S.me||'',at:Date.now()}));return}
   if(a==='rmphoto'){keepForm(()=>{modal.photo=''});return}
   if(a==='addbusy'){$('f-busy').insertAdjacentHTML('beforeend',brow($('f-from').value,$('f-to').value));return}
   if(a==='wholebusy'){$('f-busy').innerHTML=brow($('f-from').value,$('f-to').value);return}
@@ -516,7 +528,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a==='newgrp')return open(a);
   if(a==='settings')return open('settings');
   if(a==='grp'){setG(b.dataset.g);return render()}
-  if(a==='joingrp'){const p=mine(),g=cur();if(p&&g){const groups=[...new Set(groupsOf(p).concat(g.id))];p.groups=groups;write('plans/'+p.id,r=>r.set(bodyOf(p,{groups})))}return}
+  if(a==='joingrp'){const p=mine(),g=cur();if(p&&g){if(S.appr[g.id+'~'+p.id]===false)write('approvals/'+g.id+'~'+p.id,r=>r.delete());const groups=[...new Set(groupsOf(p).concat(g.id))];p.groups=groups;write('plans/'+p.id,r=>r.set(bodyOf(p,{groups})))}return}
   if(a==='delgrp'){if(!modal.armed){modal.armed=true;return drawModal()}const g=S.groups.find(x=>x.id===modal.gid);if(g){write('groups/'+g.id,r=>r.delete());if(cur()&&cur().id===g.id)S.gid=null}return closeM()}
   if(a==='delstop'||a==='delme'){if(!modal.armed){modal.armed=true;return drawModal()}
     const p=S.people.find(q=>q.id===modal.pid);if(!p)return closeM();
@@ -561,6 +573,7 @@ else{
       if(!seeded&&!snap.docs.length&&SEED){seeded=true;for(const [p,b] of Object.entries(SEED))setDoc(doc(fs,p),b).catch(()=>{})}}
     render();
   },e=>{S.loaded=true;clearTimeout(timer);S.err=String((e&&(e.code||e.message))||'unknown');console.error(e);S.status='failed';render()});
+  db.collection('approvals').onSnapshot(sn=>{const m={};for(const d of sn.docs)if(d.exists){const x=d.data();m[d.id]=x.ok===true?true:x.ok===false?false:undefined}S.appr=m;render()},()=>{});
   db.collection('groups').onSnapshot(sn=>{S.groups=sn.docs.filter(d=>d.exists).map(d=>({id:d.id,by:String(d.data().by||''),name:String(d.data().name||''),created:+d.data().created||0})).sort((x,y)=>x.created-y.created);render()},()=>{});
   db.doc('meta/info').onSnapshot(d=>{S.meta=d.exists?{title:String(d.data().title||''),sub:String(d.data().sub||'')}:{};render()},()=>{});
 }
