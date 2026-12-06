@@ -28,6 +28,11 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 </head>
 <body>
+<div id="boot" style="position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .25s">
+  <div style="font:700 clamp(28px,6vw,40px)/1.1 'Zilla Slab','Noto Serif SC',Georgia,serif;color:#241E1A;text-align:center;padding:0 20px">Share your schedule!</div>
+  <div id="bootmsg" style="font:14px/1.4 'Figtree','Noto Sans SC',system-ui,sans-serif;color:#8a8279;text-align:center;padding:0 24px;max-width:420px">Loading...</div>
+</div>
+<script>setTimeout(function(){var m=document.getElementById('bootmsg');if(m)m.textContent='Still loading… If you are in mainland China, this site may need a VPN to load.'},12000)</script>
 <style>
 .topbar .inner{display:flex;align-items:center;justify-content:space-between;height:80px;gap:16px}
 .logo{display:flex;flex-direction:column;color:var(--logo);font-family:"Noto Serif SC",serif;font-weight:900;font-size:21px;line-height:.98;letter-spacing:.06em;text-decoration:none}
@@ -126,6 +131,7 @@ body.locked .blk,body.locked .acts{display:none}
 .tag.you{background:var(--ink);color:var(--bg)}
 .empty{border:1px dashed var(--taupe);border-radius:4px;color:var(--muted);padding:18px;text-align:center;font-size:13px}
 </style>
+<div class="shv" id="shv" hidden></div>
 <div class="gate" id="gate" hidden><div class="gcard">
   <h2 style="margin-bottom:18px">Welcome!</h2>
   <div class="gopts"><button class="gopt" data-a="g-login"><b>Log in</b></button><button class="gopt" data-a="g-new"><b>Create a new profile</b></button></div>
@@ -225,6 +231,16 @@ details.past summary{font-size:12px;color:var(--muted);cursor:pointer;padding:6p
 .backdrop{position:fixed;inset:0;background:rgba(36,30,26,.55);display:none;align-items:flex-start;justify-content:center;padding:7vh 16px;z-index:40;overflow-y:auto}
 .backdrop.show{display:flex}
 .modal{background:var(--card);border-radius:6px;width:100%;max-width:460px;padding:24px}
+.modal.wide{max-width:560px}
+.pf-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}.pf-head h3{margin:0;font-size:24px}.pf-head .base{font-size:13px;color:var(--muted)}
+.pav.xl{width:64px;height:64px;font-size:20px;border-width:2px;padding:3px}.pav.xl.cjk{font-size:22px}
+.pf-list{list-style:none;margin:0;padding:0}.pf-list li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:7px 0}.pf-list li.past{opacity:.5}
+.pf-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pf-acts .btn{border-radius:999px}
+.sharebox{background:var(--cream);border-radius:16px;padding:14px 16px;margin-top:14px}.sharebox .k{font-size:11.5px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin:8px 0 4px}
+.code{font:600 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em}.sharebox .hint2{margin:8px 0 0}
+.shv{padding:40px 18px 80px;display:flex;justify-content:center}.shv[hidden]{display:none}.shv>div{width:100%;max-width:560px}
+body.sharemode .wrap,body.sharemode .acts,body.sharemode .groups,body.sharemode .gate,body.sharemode #pen,body.sharemode #logout{display:none!important}
+.codein{width:100%;padding:12px 14px;border:1.5px solid var(--ink);border-radius:14px;font:600 22px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;text-align:center;background:var(--bg)}
 .modal h3{font-size:20px;margin-bottom:14px}
 .field{margin-bottom:12px}.field label{display:block;font-size:11.5px;letter-spacing:.06em;font-weight:600;color:var(--muted);margin-bottom:4px}
 .field input,.field textarea{width:100%;padding:9px 10px;border:1px solid var(--taupe);border-radius:4px;background:var(--bg);font-size:16px}
@@ -268,7 +284,7 @@ const T={en:{kick:'SHARED WHEREABOUTS',title:'Share your schedule!',tabs:['Right
  today:'Today',in:'In',until:'until',from:'from',next:'Next',home:'Based in',noPlans:'No stops shared yet.',nothing:'Nothing here yet.',
  noMeet:'No overlaps yet. When two people add the same city for overlapping dates, it will show up here.',
  emptyAll:'No one has added a schedule yet.',tent:'Tentative',conf:'Confirmed',you:'You',host:'Host',past:'Past stops',edit:'Edit',
- place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',needPw:'Choose a password.',shortPw:'Use at least 4 characters.',pwMismatch:'The two passwords don\'t match.',photoL:'Photo (optional)',addPhoto:'Upload photo',changePhoto:'Change photo',rmPhoto:'Remove',badPhoto:"Couldn't read that image. Try a JPG or PNG.",busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',badBusyT:'The end time must be after the start time.',busyHint:'Times are optional. Leave them empty to mark whole days.',save:'Save',cancel:'Cancel',skip:'Skip',del:'Delete',
+ place:'Place (city or area)',start:'Arrival',end:'Departure',note:'Note (optional)',tentL:'Not confirmed yet',busyL:'Busy times (not free to meet up)',myProfile:'My profile',share:'Share my schedule',editP:'Edit profile',needPw:'Choose a password.',shortPw:'Use at least 4 characters.',pwMismatch:'The two passwords don\'t match.',photoL:'Photo (optional)',addPhoto:'Upload photo',changePhoto:'Change photo',rmPhoto:'Remove',badPhoto:"Couldn't read that image. Try a JPG or PNG.",busy:'Busy',addBusy:'Add busy time',wholeBusy:'Busy the whole stay',badBusy:'Each busy time needs two dates inside the stay.',badBusyT:'The end time must be after the start time.',busyHint:'Times are optional. Leave them empty to mark whole days.',save:'Save',cancel:'Cancel',skip:'Skip',del:'Delete',
  needPlace:'Add a place.',needDates:'Add both an arrival and a departure date.',badDates:'The departure date is before the arrival date.',
  meT:'About you',nameL:'First name (shown to others)',needLast:'Add your last name. You\'ll use it to log in.',dupName:'Someone with this first name is already here. If that\'s you, go back and log in instead.',baseL:'Home city (optional)',needName:'Add a name.',
  setT:'Page title',titleL:'Title',subL:'Short description under the title (optional)',
@@ -362,13 +378,20 @@ function canJoin(){return !S.readOnly&&S.db&&S.me&&S.canWrite!==false&&!mine()}
 async function sha(txt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function lnFields(last){const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');return{lnSalt:salt,lnHash:await sha(salt+'|'+norm(last))}}
 async function pwFields(pw){const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');return{pwSalt:salt,pwHash:await sha(salt+'|'+pw)}}
-function renderGate(){if(typeof renderGList==='function'&&!$('glogin').hidden)renderGList();const gated=S.loaded&&!S.signedOut&&(!S.me||(!mine()&&!S.fresh));$('gate').hidden=!gated;document.body.classList.toggle('gated',gated);$('logout').hidden=!S.me||S.signedOut}
+function rnd(n,abc){const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>abc[x%abc.length]).join('')}
+const CODE_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',ID_ABC='abcdefghijkmnopqrstuvwxyz23456789';
+function stopLi(s){const past=s.to<TODAY;return `<li class="${past?'past':''}"><span class="stop-dt">${esc(s.from===s.to?mdy(s.from):mdy(s.from)+' – '+mdy(s.to))}</span><span class="stop-pl">${esc(s.place)}</span>${s.busy&&s.busy.length?`<span class="tag busy">${esc(isWhole(s)?t('busy'):t('busy')+' '+busyTxt(s))}</span>`:''}${s.tent?`<span class="tag">${t('tent')}</span>`:''}${s.note?`<span class="stop-nt">${esc(s.note)}</span>`:''}</li>`}
+function profileHTML(p){const up=p.stops.filter(s=>s.to>=TODAY),past=p.stops.filter(s=>s.to<TODAY).reverse();
+  return `<div class="pf-head" style="--c:${colorOf(p.id)}">${avHTML(p,'xl')}<div><h3>${esc(nameOf(p))}</h3>${p.base?`<div class="base">${esc(t('home')+' '+p.base)}</div>`:''}</div></div>
+  ${up.length?`<ul class="pf-list">${up.map(stopLi).join('')}</ul>`:`<div class="nostop" style="padding-left:0">${t('noPlans')}</div>`}
+  ${past.length?`<details class="past"><summary style="padding-left:0">${t('past')} (${past.length})</summary><ul class="pf-list">${past.map(stopLi).join('')}</ul></details>`:''}`}
+function renderGate(){if(typeof renderGList==='function'&&!$('glogin').hidden)renderGList();const gated=!S.shareId&&S.loaded&&!S.signedOut&&(!S.me||(!mine()&&!S.fresh));$('gate').hidden=!gated;document.body.classList.toggle('gated',gated);$('logout').hidden=!S.me||S.signedOut}
 function gateResults(){return;const q=norm($('g-name').value);const box=$('g-res');if(!q){box.innerHTML='';return}
   const hits=S.people.filter(p=>norm(p.label).includes(q)).slice(0,8);
   box.innerHTML=hits.length?hits.map(p=>`<button class="gres" data-a="g-pick" data-p="${esc(p.id)}"><span class="mini" style="${avStyle(p)}"></span><span><b>${esc(nameOf(p))}</b>${p.base?`<br><span class="base">${esc(t('home')+' '+p.base)}</span>`:''}</span></button>`).join('')
     :`<div class="gnone">No profile with that name. <button class="lk" data-a="g-new">Create a new profile</button></div>`}
 let hostFixed=false,pwAsked=false;
-function render(){renderGate();
+function render(){renderGate();{const bt=$('boot');if(bt&&S.loaded&&!bt.dataset.off){bt.dataset.off='1';bt.style.opacity='0';setTimeout(()=>bt.remove(),260)}}if(S.drawShare)S.drawShare();
   {const me=mine();if(me&&!me.lnHash&&S.loaded&&!pwAsked&&!modal){pwAsked=true;setTimeout(()=>{if(!modal)open('me',me.id)},400)}}
   {const me=mine();if(S.owner&&me&&!me.host&&!hostFixed&&S.loaded){hostFixed=true;me.host=true;write('plans/'+me.id,r=>r.set(bodyOf(me,{host:true})))}}
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
@@ -379,7 +402,7 @@ function render(){renderGate();
   $('subtitle').textContent=S.meta.sub||'';
   const ps=ordered(),shown=ps.slice(0,8),more=ps.length-shown.length,plus=canJoin()||(mine()&&canEdit(mine()));
   const pa=canJoin()?'join':member()?'invite':'joingrp';
-  $('meta').innerHTML=`<div class="avs">${shown.map(p=>`<button class="av${/[^\x00-\x7f]/.test(initials(nameOf(p)))?' cjk':''}${p.photo?' ph-on':''}" style="${avStyle(p)}" data-a="${p.id===S.me&&canEdit(p)?'me':'goto'}" data-p="${esc(p.id)}" title="${esc(nameOf(p))}" aria-label="${esc(nameOf(p))}">${p.photo?'':esc(initials(nameOf(p)))}</button>`).join('')}
+  $('meta').innerHTML=`<div class="avs">${shown.map(p=>`<button class="av${/[^\x00-\x7f]/.test(initials(nameOf(p)))?' cjk':''}${p.photo?' ph-on':''}" style="${avStyle(p)}" data-a="${p.id===S.me?'profile':'goto'}" data-p="${esc(p.id)}" title="${esc(nameOf(p))}" aria-label="${esc(nameOf(p))}">${p.photo?'':esc(initials(nameOf(p)))}</button>`).join('')}
    ${more>0?`<a class="av more" href="#people">+${more}</a>`:''}</div>
    ${plus?`<button class="av plus" data-a="${pa}" data-p="${esc(S.me)}" title="${esc(pa==='invite'?'Invite people':t('joinGrp'))}" aria-label="${esc(pa==='invite'?'Invite people':t('joinGrp'))}">+</button>`:''}`;
   const locked=S.loaded&&!S.signedOut&&!member()&&!!cur();document.body.classList.toggle('locked',locked);
@@ -484,9 +507,13 @@ function renderPeople(){
 
 /* ---------- modals ---------- */
 let modal=null;
-function open(kind,pid,sid){modal={kind,pid,sid,armed:false};drawModal();$('bd').classList.add('show');setTimeout(()=>{const f=$('mf').querySelector('input,textarea');f&&f.focus()},30)}
+function open(kind,pid,sid){modal={kind,pid,sid,armed:false};$('mf').classList.toggle('wide',kind==='profile');drawModal();$('bd').classList.add('show');setTimeout(()=>{const f=$('mf').querySelector('input,textarea');f&&f.focus()},30)}
 function setG(id){S.gid=id;try{localStorage.setItem('wwb-g',id)}catch(e){}}
-function closeM(){$('bd').classList.remove('show');modal=null}
+let expTimer=null;
+function tickExp(){clearInterval(expTimer);const run=()=>{const el=$('f-exp');if(!el||!modal||!modal.share){clearInterval(expTimer);return}
+  const left=Math.max(0,modal.share.exp-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+  el.textContent=left?`Send the link and the code to your friend. The code works once and expires in ${m}:${String(s).padStart(2,'0')}.`:'This code has expired. Create a new one.'};run();expTimer=setInterval(run,1000)}
+function closeM(){clearInterval(expTimer);$('bd').classList.remove('show');modal=null}
 function drawModal(){const m=modal,f=$('mf');if(!m)return;
   if(m.kind==='stop'||m.kind==='add'){const p=S.people.find(q=>q.id===m.pid);const s=p&&p.stops.find(x=>x.id===m.sid);
     if(m.kind==='stop'&&p&&!canEdit(p)){f.innerHTML=`<h3>${esc(s?s.place:'')}</h3><div class="ro"><p><b>${esc(nameOf(p))}</b></p><p>${esc(s?range(s.from,s.to):'')}${s&&s.tent?' · '+t('tent'):''}${s&&s.busy.length?' · '+t('busy')+' '+busyTxt(s):''}</p>${s&&s.note?`<p class="nt" style="white-space:pre-wrap">${esc(s.note)}</p>`:''}</div><div class="foot"><button type="button" class="btn sec" data-a="close">${t('close')}</button></div>`;return}
@@ -514,6 +541,11 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
      ${S.groups.length?`<div class="field"><label>${t('grpL')}</label><div class="chk-list">${S.groups.map(x=>{const on=p.id?groupsOf(p).includes(x.id):(cur()&&cur().id===x.id);return `<label class="chk"><input type="checkbox" class="f-grp" value="${esc(x.id)}" ${on?'checked':''}>${esc(x.name)}</label>`}).join('')}</div></div>`:''}<div class="err" id="f-err"></div>
      <div class="foot">${m.kind==='me'?`<button type="button" class="btn danger" data-a="delme">${m.armed?t('confirmDel'):t('delMe')}</button>`:''}<span class="sp"></span>
      <button type="button" class="btn sec" data-a="close">${t('cancel')}</button><button class="btn" type="submit">${m.kind==='join'?t('save')+' →':t('save')}</button></div>`}
+  else if(m.kind==='profile'){const p=mine();if(!p)return closeM();
+    f.innerHTML=`${profileHTML(p)}<div class="pf-acts"><button type="button" class="btn" data-a="mkshare">${t('share')}</button><button type="button" class="btn sec" data-a="me" data-p="${esc(p.id)}">${t('editP')}</button><span class="sp" style="flex:1"></span><button type="button" class="btn sec" data-a="close">${t('close')}</button></div>
+     ${m.share?`<div class="sharebox"><div class="k">LINK</div><div class="copyrow"><input id="f-link" readonly value="${esc(m.share.link)}"><button type="button" class="btn" data-a="copylink" style="border-radius:999px">Copy</button></div>
+       <div class="k">ONE-TIME CODE</div><div class="code">${esc(m.share.code)}</div>
+       <div class="hint2" id="f-exp"></div><div class="err" id="f-err"></div></div>`:''}`}
   else if(m.kind==='invite'){const g=cur();const link=location.origin+location.pathname+(g?'#g-'+g.id:'');
     f.innerHTML=`<h3>Invite people${g?' to '+esc(g.name):''}</h3><p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">Send them this link. They create a profile, ask to join, and any member of the group can approve them.</p>
      <div class="copyrow"><input id="f-link" readonly value="${esc(link)}"><button type="button" class="btn" data-a="copylink" style="border-radius:999px">Copy</button></div><div class="err" id="f-err"></div>
@@ -563,6 +595,10 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeM();
   if(a==='invite')return open('invite');
+  if(a==='profile')return open('profile');
+  if(a==='mkshare'){const p=mine();if(!p)return;const id=rnd(14,ID_ABC),code=rnd(8,CODE_ABC),salt=rnd(12,ID_ABC),exp=Date.now()+10*60*1000;
+    sha(salt+'|'+code).then(h=>{write('shares/'+id,r=>r.set({pid:p.id,codeHash:h,codeSalt:salt,expires:exp,used:false,created:Date.now()}));
+      modal.share={link:location.origin+location.pathname+'#s-'+id,code,exp};drawModal();tickExp()});return}
   if(a==='copylink'){const i=$('f-link');const done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1500)};
     try{navigator.clipboard.writeText(i.value).then(done,()=>{i.select();$('f-err').textContent='Press and hold the link to copy it.'})}catch(e){i.select();$('f-err').textContent='Press and hold the link to copy it.'}return}
   if(a==='approve'||a==='decline'){const g=cur();if(g)write('approvals/'+g.id+'~'+b.dataset.p,r=>r.set({ok:a==='approve',by:S.me||'',at:Date.now()}));return}
@@ -622,6 +658,7 @@ render();
 /* ---------- Firebase data layer ---------- */
 function resolveNames(){}
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+if(/^#s-[a-z0-9]+$/.test(location.hash)){S.shareId=location.hash.slice(3);document.body.classList.add('sharemode');history.replaceState(null,'',location.pathname+location.search)}
 if(/^#g-[A-Za-z0-9_-]+$/.test(location.hash)){const gid=location.hash.slice(3);savedG=gid;ls.set('wwb-g',gid);history.replaceState(null,'',location.pathname+location.search)}
 if(location.hash==='#admin'){ls.set('wwb-admin','1');history.replaceState(null,'',location.pathname+location.search)}
 S.owner=ls.get('wwb-admin')==='1';
@@ -644,6 +681,26 @@ else{
   },e=>{S.loaded=true;clearTimeout(timer);S.err=String((e&&(e.code||e.message))||'unknown');console.error(e);S.status='failed';render()});
   db.collection('approvals').onSnapshot(sn=>{const m={};for(const d of sn.docs)if(d.exists){const x=d.data();m[d.id]=x.ok===true?true:x.ok===false?false:undefined}S.appr=m;render()},()=>{});
   db.collection('groups').onSnapshot(sn=>{S.groups=sn.docs.filter(d=>d.exists).map(d=>({id:d.id,by:String(d.data().by||''),name:String(d.data().name||''),created:+d.data().created||0})).sort((x,y)=>x.created-y.created);render()},()=>{});
+  if(S.shareId){let sh=null,ok=false;try{ok=sessionStorage.getItem('wwb-sh-'+S.shareId)==='1'}catch(e){}
+    const shv=$('shv');shv.hidden=false;
+    const draw=()=>{const p=sh&&S.people.find(q=>q.id===sh.pid);
+      if(ok&&p){shv.innerHTML=`<div>${profileHTML(p)}</div>`;return}
+      if(ok&&!p){shv.innerHTML='<div><p class="gnone">Loading…</p></div>';return}
+      if(!sh){shv.innerHTML='<div><h2>Shared schedule</h2><p class="gnone">Loading…</p></div>';return}
+      if(shv.querySelector('#sh-form'))return;
+      shv.innerHTML=`<div><h2 style="margin-bottom:6px">Shared schedule</h2><p class="gnone" style="margin:0 0 16px">Enter the one-time code your friend sent you.</p>
+        <form id="sh-form" novalidate><input class="codein" id="sh-code" maxlength="8" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"><div class="err" id="sh-err" style="margin-top:8px"></div>
+        <button class="btn" type="submit" style="width:100%;border-radius:999px;margin-top:8px">Open</button></form></div>`;
+      $('sh-form').addEventListener('submit',async ev=>{ev.preventDefault();const e=$('sh-err'),c=$('sh-code').value.trim().toUpperCase();e.textContent='';
+        if(!sh||!sh.codeHash){e.textContent='This link is not valid.';return}
+        if(sh.used){e.textContent='This code has already been used. Ask your friend for a new link.';return}
+        if(Date.now()>sh.expires){e.textContent='This code has expired. Ask your friend for a new link.';return}
+        if(await sha(sh.codeSalt+'|'+c)!==sh.codeHash){e.textContent="That code isn't right.";return}
+        ok=true;try{sessionStorage.setItem('wwb-sh-'+S.shareId,'1')}catch(x){}
+        setDoc(doc(fs,'shares/'+S.shareId),{...sh,used:true,usedAt:Date.now()}).catch(()=>{});draw()})};
+    onSnapshot(doc(fs,'shares/'+S.shareId),d=>{sh=d.exists()?d.data():{};draw()},()=>{sh={};draw()});
+    S.drawShare=draw;
+  }
   db.doc('meta/info').onSnapshot(d=>{S.meta=d.exists?{title:String(d.data().title||''),sub:String(d.data().sub||'')}:{};render()},()=>{});
 }
 }
