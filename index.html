@@ -191,6 +191,7 @@ details.past summary{font-size:12px;color:var(--muted);cursor:pointer;padding:6p
 .field textarea{min-height:70px;resize:vertical}
 .field input:focus,.field textarea:focus{outline:3px solid var(--sand);border-color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qchip{display:inline-flex;align-items:center;gap:5px;margin-top:6px;border:1px solid var(--taupe);background:var(--bg);border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--ink);min-height:30px}.qchip:hover{border-color:var(--ink);background:var(--cream)}
 .chk{display:flex;gap:8px;align-items:center;font-size:13.5px}.chk input{width:18px;height:18px;accent-color:var(--teal)}
 .foot{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:16px}.foot .sp{flex:1}
 .err{color:var(--accent);font-size:12.5px;min-height:1em}
@@ -390,7 +391,7 @@ function drawModal(){const m=modal,f=$('mf');if(!m)return;
     if(m.kind==='stop'&&p&&!canEdit(p)){f.innerHTML=`<h3>${esc(s?s.place:'')}</h3><div class="ro"><p><b>${esc(nameOf(p))}</b></p><p>${esc(s?range(s.from,s.to):'')}${s&&s.tent?' · '+t('tent'):''}${s&&s.busy?' · '+t('busy'):''}</p>${s&&s.note?`<p class="nt" style="white-space:pre-wrap">${esc(s.note)}</p>`:''}</div><div class="foot"><button type="button" class="btn sec" data-a="close">${t('close')}</button></div>`;return}
     const v=s||{place:'',from:'',to:'',note:'',tent:false,busy:false};
     f.innerHTML=`<h3>${s?t('editStop'):t('newStop')}</h3>
-     <div class="field"><label for="f-place">${t('place')}</label><input id="f-place" maxlength="80" value="${esc(v.place)}" autocomplete="off" list="places"></div>
+     <div class="field"><label for="f-place">${t('place')}</label><input id="f-place" maxlength="80" value="${esc(v.place)}" autocomplete="off" list="places">${p&&p.base?`<button type="button" class="qchip" data-a="usebase"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>${esc(p.base)}</button>`:''}</div>
      <datalist id="places">${[...new Set(S.people.flatMap(q=>q.stops.map(x=>x.place)).concat(S.people.map(q=>q.base)).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
      <div class="two"><div class="field"><label for="f-from">${t('start')}</label><input id="f-from" type="date" value="${esc(v.from)}"></div>
      <div class="field"><label for="f-to">${t('end')}</label><input id="f-to" type="date" value="${esc(v.to)}"></div></div>
@@ -442,6 +443,7 @@ $('mf').addEventListener('submit',ev=>{ev.preventDefault();const m=modal;if(!m)r
 });
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeM();
+  if(a==='usebase'){const p=modal&&S.people.find(q=>q.id===modal.pid);if(p&&p.base){$('f-place').value=p.base;$('f-from').focus()}return}
   if(a==='join')return open('join',S.me);
   if(a==='add')return open('add',b.dataset.p);
   if(a==='stop')return open('stop',b.dataset.p,b.dataset.s);
