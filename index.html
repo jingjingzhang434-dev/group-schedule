@@ -347,7 +347,7 @@ function bTxt(b){if(!b.ft&&!b.tt)return range(b.from,b.to);
 function freeSegs(s){let segs=[[dn(s.from),dn(s.to)]];for(const b of s.busy||[]){const bf=dn(b.from)+(b.ft?1:0),bt=dn(b.to)-(b.tt?1:0),nx=[];if(bf>bt)continue;
   for(const[a,c]of segs){if(bt<a||bf>c){nx.push([a,c]);continue}if(bf>a)nx.push([a,bf-1]);if(bt<c)nx.push([bt+1,c])}segs=nx}return segs.map(([a,c])=>[iso(a),iso(c)])}
 function isWhole(s){return s.busy&&s.busy.length>0&&freeSegs(s).length===0}
-function busyTxt(s){return s.busy.map(bTxt).join(', ')}
+function busyTxt(s){return s.busy.map(bTxt).join('; ')}
 function brow(f,t,ft,tt){return `<div class="brow"><div class="bcell"><input type="date" class="bf" value="${esc(f)}" aria-label="Busy from date"><input type="time" class="bft" value="${esc(ft||'')}" aria-label="Busy from time (optional)"></div><span>–</span><div class="bcell"><input type="date" class="bt" value="${esc(t)}" aria-label="Busy until date"><input type="time" class="btt" value="${esc(tt||'')}" aria-label="Busy until time (optional)"></div><button type="button" class="lk rmb" data-a="rmbusy" aria-label="Remove">×</button></div>`}
 function okPhoto(v){return typeof v==='string'&&v.length<120000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:''}
 function avStyle(p){return `--c:${colorOf(p.id)}${p.photo?`;--img:url('${p.photo}')`:''}`}
